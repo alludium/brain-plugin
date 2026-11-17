@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: Alludium-owned Brain onboarding skill, available through the plugin or configure(skill="core:onboard") over MCP; its references are included when loaded through MCP. Use when the user explicitly requests the Brain onboarding skill, including advice-only import questions. Otherwise, onboard every member to Alludium Brain person first, including the first member of a new firm. For a new firm, use public sources and connected tools to propose cited setup, then confirm gaps, systems, CRM import, nightly filing and team. For later users, set up their profile, connections and nightly run, and show what Brain knows. Also update firm configuration including fit/thesis/ICP and criteria, deal stages and checklists, funds, fields, tags, members and focus, memo headings and house style, and mail filing rules. Use for "onboard us", "onboard me", "set up our firm", fund documents, or changes to those settings. Not for company notes (use note), deal decisions (use log-decision), or personal preferences (use profile).
+description: Alludium-owned Brain onboarding skill, available through the plugin or configure(skill="core:onboard") over MCP; its references are included when loaded through MCP. Use when the user explicitly requests the Brain onboarding skill, including advice-only import questions. Otherwise, onboard every member to Alludium Brain person first, including the first member of a new firm. Help an individual complete a useful supported task before optional firm setup and team invitations. For firm setup, cite research and confirm gaps. For later users, set up their profile, connections and nightly run, and show what Brain knows. Also update firm configuration including fit/thesis/ICP and criteria, deal stages and checklists, funds, fields, tags, members and focus, memo headings and house style, and mail filing rules. Use for "onboard us", "onboard me", "set up our firm", fund documents, or changes to those settings. Not for company notes (use note), deal decisions (use log-decision), or personal preferences (use profile).
 ---
 
 # Onboard
@@ -13,8 +13,11 @@ by name and one line: before the first write of a section in a conversation, cal
 with `describe` and every section you will write (`describe: ["fit", "process", "members"]`), and
 follow the fields, allowed values and rules it returns.
 
-After the personal introduction, use known evidence to propose what the firm does and who is on
-the team. Ask a partner or lead only about gaps, confirm the proposal, then save it with the Alludium Brain connector's `configure` tool. What the firm's setup
+Complete one useful supported task for the person before offering shared setup or team growth.
+An individual can start alone, with missing or partial connections. Offer firm setup only if they
+ask or choose it after that first outcome; an empty firm is not permission to configure it.
+For an opted-in firm setup, use known evidence to propose what the firm does and who is on the
+team. Ask a partner or lead only about gaps, confirm the proposal, then save it with the Alludium Brain connector's `configure` tool. What the firm's setup
 asks comes from the server: the firm's packs, set by Alludium when it created the organisation,
 each name the sections they need, as questions in their own words. It is safe to run again: it always
 starts from the stored configuration and proposes changes to it.
@@ -53,6 +56,14 @@ one-off/recurring preference. Do not ask them to paste a collection into chat.
 - `proposals: [{"id": "cfp_…", "decision": "accept"}]` applies a proposal; `"dismiss"` drops it.
   To accept with changes, pass the edited section in the same call as the acceptance: the
   edited section wins.
+  Accepting, editing and dismissing need visibility of the document and the same rights as the
+  direct edit. Any member can decide a thesis proposal; gated changes need the same admin or
+  permission as the direct edit. Alludium's newer defaults also need `approve_policy`. A refusal
+  names who to ask; leave the proposal pending for them. A `value.kind: migration` proposal is for
+  a retired upstream default: show its retirement, replacement and exact named references. Decide
+  one alone, with accept or dismiss; skill migrations need `approve_skills`, others `approve_policy`.
+  Never rewrite the installed definition, prose or historical data. Dismiss suppresses this retirement.
+  `config.retired_defaults` lists notices; retirement alone does not stop an installed workflow.
 - `funds` is the firm's funds (name, vintage, size, `currency`, `cheque`, strategy); it replaces
   the list, and each fund becomes a Fund in the brain. Always give each fund's currency (an ISO
   code such as GBP); nothing defaults to dollars. `cheque` is the fund's own first cheque,
@@ -250,13 +261,17 @@ one-off/recurring preference. Do not ask them to paste a collection into chat.
 
 ## 1. Read the report
 
-Call `configure` with `onboarding: true`, then `configure(me={})` separately. Complete the personal introduction below in **every phase**, before routing the remaining firm work by `phase`:
+Call `configure` with `onboarding: true`, then `configure(me={})` separately. Complete the personal
+introduction and first useful outcome below in **every phase**. The phase describes firm
+configuration, not whether the person is ready to work. An explicit request to set up the firm or
+invite a named colleague goes directly to that owning flow; do not impose a preliminary personal
+task or interview. For other onboarding requests:
 
 | Phase | Flow |
 |---|---|
-| `new` | Personal introduction first, then the firm setup (section 2). Suggest a partner answers firm questions; anyone may |
-| `setup_incomplete` | Say what is missing in one line, from the report's **Setup** and gaps ("The thesis and team are set; there's no deal process yet") and ask: "Finish the firm's setup now, or just set yourself up?" Then section 2 for the gaps only, or section 3 |
-| `in_use` | The personal setup (section 3). Change firm configuration only if they ask (`references/interview.md`, "Already configured") |
+| `new` | Personal introduction and first useful outcome, without requiring firm setup or invitations. Offer section 2 only if requested or chosen afterwards |
+| `setup_incomplete` | Reuse completed personal setup and help with a useful task. Afterwards, offer remaining firm gaps only if relevant; section 2 is optional and covers gaps only |
+| `in_use` | Reuse personal setup and complete a useful task (section 3). Change firm configuration only if they ask (`references/interview.md`, "Already configured") |
 
 While setup is unfinished, the report's **Setup** block names the firm's packs and lists their
 sections in order: each section's key, what it fills (a `configure` section, or organisations
@@ -327,6 +342,18 @@ Writing-style learning is optional and separate: use the profile skill's existin
 pending-style flow only if requested, then show it and obtain approval before `approve_style`.
 Do not save an inferred style as an ordinary preference to bypass that approval.
 
+### First useful outcome — before team growth
+
+Help complete one useful supported task tied to what the person asked for. Do not stop at a list
+of things Brain could do. With no connected tools, they can provide a short note to file privately
+with `note`, or materials for a supported brief; ask only for the input that task needs. Load the
+owning skill and follow its source and audience rules. If they skip the interview, go straight to
+the task. Verify writes with a separate readback, and distinguish a draft from a saved result.
+Missing research or connections need not block work supported by the available material. Do not
+promise unsupported meeting-pack functionality or require a team, firm configuration, a new
+connector or staff assistance as a condition of helping. Explain a real access/capability gap and
+offer an available route. This conversation does not provision an account or grant workspace access.
+
 ### People, enrichment and invitations
 
 A researched Person, a team roster entry, workspace access and an invitation email are different.
@@ -341,8 +368,9 @@ Report refusals, unavailable sources and queued work honestly. Later read `entit
 completed work; cite newly visible sources before claiming facts were learned. Do not repeatedly
 request refreshes or promise photos or successful research before it completes.
 
-For every member, offer up to two or three likely collaborators to invite when evidence supports
-it; one good candidate is enough. Prefer discovery to another question. Use only the already
+After a useful outcome, offer collaborators only when team participation helps their work or
+they ask. Starting alone is complete without invitations. Offer up to two or three when evidence
+supports it; one good candidate is enough. Prefer discovery to another question. Use only the already
 permitted sent-mail sample, authorized meeting/calendar or already-filed sources, and confirmed
 team identities. Do not expand the account, time window or source access just to rank colleagues.
 For mail, count distinct sampled messages to each verified colleague and, when available, distinct
@@ -363,8 +391,9 @@ Do not resend merely because a person has not signed in, or reactivate a deactiv
 Keep it light: “From the 20 sent messages you let me review, Priya appeared in 8 across 3 threads
 about IC preparation. She looks like a useful first teammate to invite. Would you like me to invite
 her?” Give one short sourced reason per candidate, tailored to the user's work; label uncertainty.
-If no usable collaboration evidence exists, ask once who they work most closely with, then suggest
-that person. Do not pretend public research establishes closeness. If they decline, move on.
+If team participation is relevant but no usable collaboration evidence exists, ask once who they
+work most closely with, then suggest that person. Do not pretend public research establishes
+closeness. If they decline, move on.
 Suggesting or saving a person is not an invitation: only an explicit yes naming the recipients
 allows `invite_colleague`. Inviting queues ordinary public person research before their first
 sign-in, including an existing roster person, subject to the same policy, caps and deduplication.
@@ -372,8 +401,9 @@ Reuse the invitation skill and report each outcome. Explain when relevant
 that joining does not automatically import either person's emails: each person must connect and
 authorize their sources, with the Brain's normal audience rules.
 
-End the introduction with one useful next step tied to what they want help with, then continue
-firm setup if needed. Adapt to the person, rather than inferring technical ability from a title.
+After the useful outcome, let the person choose whether to continue, stop, or explore relevant
+firm setup and team growth. Never make unfinished firm setup a completion gate.
+Adapt to the person, rather than inferring technical ability from a title.
 For someone who wants a recurring way of working, offer to create or refine a Brain skill using
 `playbook`; reuse existing firm skills first. Discuss sharing it only when useful, with an explicit
 audience choice. For someone comfortable with scripts or working through large collections,
@@ -504,7 +534,9 @@ know about <an organisation the firm works with>."
 
 ## 3. The personal setup
 
-Continue after the personal introduction (already done in every phase). Skip everything already known or completed:
+Use these optional follow-ups after the personal introduction and useful outcome, only when
+relevant or requested. They are not a completion checklist; a solo user can stop after their task.
+Skip everything already known or completed:
 
 1. **Who you are.** "You're on the team as Priya Raman, Principal, focus: security (set by
    Clara on 1 Nov)." Ask what to change. Not on the team (`not_on_team`): offer to add them

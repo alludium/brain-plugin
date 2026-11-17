@@ -94,8 +94,17 @@ def explain(exc: Exception) -> str:
         text = f"HTTP {exc.code} {exc.reason}: {body}"
         if exc.code == 403 and "<Error>" not in body:
             text += "  -> looks like the sandbox egress proxy refused the host (see network egress settings)"
+        elif exc.code == 403 and "SignatureDoesNotMatch" in body:
+            # A fresh URL is signed for the same headers, so only sending them exactly can fix this.
+            text += "  -> headers differ from upload_headers: put them in the plan exactly and run --put again"
+        elif exc.code == 403 and "expired" in body:
+            text += "  -> the upload URL expired"
         elif exc.code == 403:
-            text += "  -> storage refused the upload (the URL expired or the file differs from the hash sent)"
+            text += "  -> storage refused the upload"
+        elif exc.code >= 500:
+            text += "  -> a passing storage error: try again once"
+    elif isinstance(exc, TimeoutError) or "timed out" in text:
+        text += "  -> the upload timed out: try again once"
     elif "Tunnel connection failed" in text:
         text += "  -> the sandbox egress proxy refused the host (see network egress settings)"
     elif isinstance(exc, urllib.error.URLError):

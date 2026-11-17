@@ -3,7 +3,7 @@
   "mcpServers": {
     "alludium-brain": {
       "type": "streamable-http",
-      "url": "https://app.brain.alludium.ai/mcp"
+      "url": "https://app.alludium.ai/mcp"
     }
   }
 }

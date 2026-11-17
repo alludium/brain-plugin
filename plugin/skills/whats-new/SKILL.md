@@ -28,7 +28,8 @@ run's summary and stop.
   user's own emails or meetings that Alludium Brain did not share with the whole firm. List these
   together under **Not shared with the firm**, one line each with the reason, and ask once whether
   to share any. Share only the ones the user names, with `share` and `scope: "firm"`; never share
-  one without being asked.
+  one without being asked. One the user wants left as it is, held by the sensitivity check, is kept
+  with `share(source_id="src_…", scope="private", keep_held=true)`, which stops the question.
 - Do not paste the tool's change list back as it is; group and shorten it.
 
 ## Steps

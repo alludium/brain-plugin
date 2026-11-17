@@ -1,5 +1,40 @@
 # How `configure` works
 
+- People and Companies are seeded types using `general` behaviour, holding `person` and
+  `organization` respectively. Read `list_types: {}` for their visible IDs. Every workspace has
+  core lists keyed `core:people` and `core:companies`, readable through `search(list=…)` and
+  `search(view="lists")`. They query existing visible entities; a list never widens source access.
+  Additional lists keep independent contexts. Removal keeps the entity and its evidence. Core lists
+  cannot be archived or narrowed. Use exact IDs/keys when names coincide.
+
+- Firm admins can pause or resume an installed pack with `pack_state: {key: "vc", enabled: false}`.
+  Read/describe `pack_state` first, then pass it alone with that `config_version`. The last enabled
+  pack needs Alludium support to pause. Resume with `enabled: true`; work and settings are kept.
+
+- Only a firm admin can deliberately restore deleted pack report templates, criteria or classification
+  vocabularies. Describe `restore_defaults`, read a fresh `configure`, then pass `restore_defaults`
+  alone with `config_version`, naming stable origins such as `vc/templates/lp_update`,
+  `vc/criteria/screening` or `vc/vocabularies/investor_type`. This restores the current default,
+  records who/when/client and keeps every other definition. Repeat calls keep an existing copy.
+  Paused packs must resume first; retired defaults are refused. Restore missing criteria before a
+  report that needs them. Skills retain `skills: [{op: "restore", name: "…", version: N}]`.
+
+- When making a list, `lists: [{name, item_type, scope, list_type: "lty_…"}]` uses an existing
+  type. Type editing is on by default unless an operator has switched it off for the firm.
+  If configure says editing is switched off, ask Alludium to restore it. The chosen type must be a
+  visible type with the same behaviour (`type`, default `general`). Leave out stages, fields and
+  template: the type supplies them. The list's audience must fit inside the type's audience.
+  An existing list cannot switch type. Changing one list's stages or fields forks its shared type;
+  changing a type for all its lists uses `list_types` (alone, without `config_version`, one operation
+  per call): `{}` reads the
+  visible types; `create`, `duplicate` (`type`, `name`, `scope`), `preview` (`type` plus the whole new
+  `stages`, `fields`, `name` or `description`) and `edit` (the same, with the preview's
+  `expected_revision` = `revision`, `impact_token` and a `stage_map` for each occupied removed stage).
+  Always preview first, tell the user what each list would lose, and edit only after their yes. A
+  stale or changed preview (`stale_revision`, `impact_changed`) means preview again.
+- For records, `lists: [{name, list_type: "decision", scope}]` makes a Decisions list. A firm's
+  own record type uses its visible `lty_…` ID or `x.…` key instead. Leave out `item_type`, stages
+  and fields; the records type supplies them. These create a new records list, never an entity list.
 - The connector lists each section by name and one line only. `describe` (alone) with the
   sections you are about to write, e.g. `{"describe": ["fit", "funds", "members"]}`, returns each
   one's fields, allowed values, examples and rules, who may change it and whether you can, and
@@ -26,6 +61,10 @@
 - `proposals: [{"id": "cfp_…", "decision": "accept"}]` applies a proposal; `"dismiss"` drops it.
   To accept with changes, pass the edited section in the same call as the acceptance: the
   edited section wins.
+  Accepting, editing and dismissing need visibility of the document and the same rights as the
+  direct edit. Any member can decide a thesis proposal; gated changes need the same admin or
+  permission as the direct edit. Alludium's newer defaults also need `approve_policy`. A refusal
+  names who to ask; leave the proposal pending for them.
 - `funds` is the firm's funds (name, vintage, size, `currency`, `cheque`, strategy); it replaces
   the list, and each fund becomes a Fund in the brain. Always give each fund's currency (an ISO
   code such as GBP); nothing defaults to dollars. `cheque` is the fund's own first cheque,

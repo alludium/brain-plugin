@@ -76,6 +76,13 @@ reaches everyone at once. A new skill is its author's private draft until they p
 approver who did not write it approves it. Use the connector's `configure` tool with `skill` or
 `skills`, always on its own.
 
+To associate skills with a list type, read `configure(list_types={})`, then create or preview/edit that
+type with `skills: ["<approved-firm-skill>", "core:<name>"]` (at most five unique references). Duplicate
+copies the references; an omitted or null edit keeps them, and `[]` clears them. An unavailable,
+unapproved, retired or paused reference refuses the change with `unknown_skill`. Follow the existing
+preview and confirmation flow. Read `skill_states` for your own availability and load an available
+reference with `configure(skill="<name>")` before using it; attaching a reference runs nothing itself.
+
 ## Rules
 
 - **Show before saving.** Show the user the whole skill (name, description, body) and save only
@@ -147,9 +154,11 @@ reviews it, that they will see it in Alludium Brain's Skills page, and that the 
    it) and, for a change, the running version with `configure(skill="<name>")`. Summarise what
    changed and go through the flags (an address or link outside the firm, another connector,
    sending or sharing, a request to hide something or skip asking, decisions or checklist ticks).
-3. On the reviewer's word: `{"op": "approve", "name": …, "note": …}`, or
-   `{"op": "reject", "name": …, "note": "the reason"}` (a note is required; the author sees it).
-   The viewer's Skills page does the same with a side-by-side diff.
+3. On the reviewer's word: `configure(skills=[{"op": "approve", "name": …, "version": …, "note": …}])`,
+   or `configure(skills=[{"op": "reject", "name": …, "version": …, "note": "the reason"}])`
+   (a rejection note is required; the author sees it). Pass the version loaded in step 2 in both
+   decisions. If another version is now pending, reread it and ask the user again; never retry
+   without the version. The viewer's Skills page does the same with a side-by-side diff.
 
 ## Alludium's starter skills, and copies of Alludium Brain skills
 

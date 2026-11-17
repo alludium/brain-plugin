@@ -29,16 +29,28 @@ decision about anything, with its reasons, deciders, date and sources, and moves
   fund passes on stays portfolio), so say the status it ends with. A pipeline that is not the
   firm's keeps its decisions no wider: a private pipeline's are private, and a group's or
   specific people's are seen only by them and never change the firm's status.
-- **Leads.** On a company on a leads list (an origination list: the brief's lists, or `search`
-  with the list), the decision is how it leaves: hold parks it, with `revisit_on` (YYYY-MM-DD)
-  when the user says when to look again ("park Lumenfold until March"); pass passes it; advance
-  takes it into the pipeline the user names (`list`, a pipeline; never the leads list itself),
-  else the firm's process, at that pipeline's first stage. The entry stays on the leads list,
-  marked. A hold or pass left firm-wide is recorded where the user sees the lead (theirs alone
-  when it is only on their private lists): pass on the result's note. An advance is the firm's:
-  on a company only on the user's private leads list it makes it visible to the firm, so say so
-  and ask before you record it. `search` with `view: "inbox"` lists the leads waiting, each with
-  its id.
+- **Leads.** To park or pass a lead (a company or person on a leads list: the brief's lists, or
+  `search` with the list), pass its `entry` (the `ent_…` id the leads list gives) with hold or pass:
+  only that entry changes, nothing moves on a pipeline, and the same company or person on another
+  list keeps its standing. Add `revisit_on` (YYYY-MM-DD) to a hold when the user says when to look
+  again ("park Lumenfold until March"); the date is a reminder and brings nothing back by itself.
+  `return` with the `entry` puts a parked or passed lead back to review. A founder with no company
+  can be parked or passed this way. Advance takes a company into the pipeline the user names
+  (`list`, a pipeline; never the leads list itself), else the firm's process, at that pipeline's
+  first stage; a person can't be advanced, so ask for their company. An advance is the firm's: on
+  a company only on the user's private leads list it makes it visible to the firm, so say so and
+  ask before you record it. `search` with `view: "inbox"` lists the leads waiting, each with its
+  id.
+- **Send a lead to watch.** Use `configure` with `watch_handoff: {action: "send", entry: "<ent_…>",
+  list: "<existing watch list>", reason: "<the user's words>"}`. Choose the exact origin entry from
+  its list; never guess between lists. This parks that entry and retains its work. Only a newly
+  founded company, funding round or new founder/CEO role opens a watch-return review task, for the
+  member who sent it or the origin list's owner when that member is ineligible. After the user
+  reviews that signal and chooses to return it, call `configure` with
+  `watch_handoff: {action: "confirm", task: "T-42"}`. Use the task's confirmation rather than a bare
+  `log_decision` return: it consumes the saved handoff and settles the review atomically. If the
+  origin is unavailable or has changed, report that outcome; do not create or substitute an entry.
+  The review stays open for Add to origination or Dismiss (see the tasks skill).
 - **The right entity.** Resolve the name with `search` and pass the entity's ID (`org_…` or
   `deal_…`), never a short or shared name. A lookalike with a similar name is a different
   company.
@@ -53,6 +65,26 @@ decision about anything, with its reasons, deciders, date and sources, and moves
 - **Confirm before writing.** A decision changes the company's stage and status for the whole firm.
 
 ## Steps
+
+For a pending entry on a Decisions list, use its exact `ent_…` ID as `entry`, and the entity ID in
+its `subject` as `entity`. Record the user's outcome and reasons through `log_decision`; it saves
+the decision and moves that entry from Pending to Decided together, linking `decision_id` and
+`outcome`. Use `decide` for a choice that moves no pipeline. The decision must be visible to everyone
+who sees the list; a narrower audience refuses the whole call. Never widen sharing to get past a refusal.
+Keep the same explicit `key` and arguments when retrying a save. It reuses the recorded decision and
+rebuilds the response from what you may see now: a retry reports the state now, with `replayed: true`.
+Read its current stage, status, checklist and lead revisit dates; do not describe them as new changes.
+A purged or hidden recording source refuses replay.
+Without a key, an identical request replays only at the revision it completed. If the entry has
+been reopened to Pending, omit the old explicit key or use a new one to record the new decision.
+A different decision on a Decided or Withdrawn entry is refused.
+Only use a lead's entry for the lead Park/Pass/Return actions described above.
+
+For `decide` without an entry, retry with the same entity, exact reasons, deciders, decision date and
+audience. The same recording caller reuses an unsuperseded decision with `replayed: true`; two identical
+decisions recorded that day collapse into one. Keep `decided_on` explicit when retrying on a later day.
+The result keeps the recorded evidence and shows only citations you can still see. Changing citations
+alone does not amend it. A call with `supersedes` always records a new decision.
 
 1. **Read the request**: the company, where it moves, the reasons, who decided and when.
    - Where it moves: "move to partner meeting", "take it to IC", "diligence" → `stage` with
@@ -129,7 +161,10 @@ decision about anything, with its reasons, deciders, date and sources, and moves
    checked: two strong, one lukewarm") is recorded as its own cited note source. People can also
    tick items, with a note, on the company page in Alludium Brain or its card; the brief shows who
    ticked each one and their note.
-7. Reply in two or three lines, with names and plain words and no IDs: the decision, the
-   stage it moved from and to and the status now, the items ticked, and any warnings from the result in
-   plain words. If a cited private source was the user's own, offer to share it with `share`
-   so colleagues can see why.
+7. Reply in two or three lines, with names and plain words and no IDs. Use `stage_action`:
+   `moved` shows the returned `stage.from` and `stage.to`; `unchanged` says the stage was confirmed;
+   `history_only` says the dated decision was saved in history and names `current_stage`, without
+   claiming a move; `narrower_audience` says it was recorded for the chosen audience and left the
+   shared stage unchanged. Use `current_stage` for where it stands now. Include the status,
+   items ticked and any warnings in plain words. If a cited private source was the user's own,
+   offer to share it with `share` so other members can see why.

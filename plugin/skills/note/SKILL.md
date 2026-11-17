@@ -8,6 +8,23 @@ description: 'Save a short note, judgement or correction about a company, person
 A note is a few lines a person wrote, stored in their own words and linked to the entities it is
 about. Use the Alludium Brain connector's `search` and `capture` tools.
 
+## Rename a person or company
+
+When asked to rename a company or person, resolve the exact entity, then call
+`entity_brief` with `fields: true`. Use its `record_fields` catalogue: the Name key, permitted
+current evidence and the exact revision. Confirm the intended value, effective date, reason and
+who should see the correction; use an already authorized audience when it covers this edit.
+Do not infer sharing from the entity, a list or a profile preference.
+
+Call `capture` with **only** `field_edit`: `entity` (the exact ID), `key: "_name"`, `value`, `as_of`,
+`revision`, `reason`, `scope`, and `people` or `group` when applicable. This writes a new attributed
+source through the same field editor service. Never encode a name correction as an ordinary
+reserved name fact, and never combine `field_edit` with note text or connector metadata.
+If refused as stale, keep the user's draft, reread with `fields: true`, explain the intervening
+visible evidence and ask before resubmitting. Do not automatically retry or overwrite another
+claim. Restoring an earlier visible value is another correction with today's date, a new reason,
+the current revision and a confirmed audience; earlier sources remain in history.
+
 ## Rules
 
 - **The user's words, unchanged.** The note text is what the user said after "note on X:" (or

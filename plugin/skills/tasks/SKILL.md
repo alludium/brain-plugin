@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: 'Ask a colleague at the firm to do something through Alludium Brain, collate what everyone at the firm knows about a company, work on a task someone asked of you, and see what you asked for. Use when the user says "ask Priya to call Acme''s references before Thursday", "get Tomas to send the DPA", "collate what everyone knows about Acme AI before IC", "ask whoever covers security to look at Acme", "ask everyone for their Q4 travel", "work on Alludium Brain task T-42" (or any "T-" number from Alludium Brain), "what''s on my plate?", "what have people asked me for?", "what did I ask Tomas for?", "I''ve done T-42", "cancel what I asked Jonah for", "decline T-42, I never met them", "ask Tomas for access to that meeting" or "share it with Clara" (an access request).'
+description: 'Ask a colleague at the firm to do something through Alludium Brain, collate what everyone at the firm knows about a company, work on a task someone asked of you, and see what you asked for. Use when the user says "ask Priya to call Acme''s references before Thursday", "get Tomas to send the DPA", "collate what everyone knows about Acme AI before IC", "ask whoever covers security to look at Acme", "ask everyone for their Q4 travel", "ask the admins to mark Dana Reyes Do not watch", "ask Priya or Tomas, whoever is free, to cover the call", "ask Partners to review the memo", "work on Alludium Brain task T-42" (or any "T-" number from Alludium Brain), "what needs my review?", "review T-42", "what''s on my plate?", "what have people asked me for?", "what did I ask Tomas for?", "I''ve done T-42", "cancel what I asked Jonah for", "decline T-42, I never met them", "comment on T-42", "ask Tomas for access to that meeting" or "share it with Clara" (an access request).'
 ---
 
 # Tasks
@@ -10,7 +10,61 @@ when, the companies or people it is about and what to read first. It shows up fo
 Alludium Brain, and their answer goes back to the person who asked. Use the Alludium Brain connector's
 `follow_ups`, `search` and `entity_brief` tools. Tasks are referred to by ref, like `T-42`.
 
+## Review tasks
+
+For “what needs my review?”, call `follow_ups(reviews=true)`. Load the selected task with
+`follow_ups(task="T-42")` and read its evidence with the user. A review is settled by its domain
+action, never generic Done. Ask for the user's decision before writing:
+
+- **Identity:** read `configure(source_review={source_id: "src_…"})`, then
+  `configure(source_review={source_id: "src_…", decision: {id: "sa_…", version: 1,
+  action: "approve", entity_id: "ent_…"}})`, using the returned id, version and candidate.
+  `action: "reject"` needs no entity; `action: "defer"` is Review later. Deferral keeps the task
+  open and moves the identity review to the viewer's Deferred filter.
+- **Processing / failed import:** `job_status(job_ids=["job_…"])` using `review.review.id`, then
+  `job_status(job_ids=["job_…"], retry=true)` after the user agrees. Check its result; only a
+  successful import settles the task. If it needs a corrected file, use the source's upload path.
+- **Configuration / Alludium update:** read `configure()` and show the matching `proposals`
+  entry's current and proposed values. Keep that response's `config_version` as
+  `review_config_version`. Use
+  `configure(config_version=review_config_version, proposals=[{id: "cfp_…", decision: "accept"}])`
+  or `decision: "dismiss"`, carrying the same comparison's version. To edit an ordinary proposal,
+  pass its edited section and that `config_version` in the same accept call. A replacement
+  migration must be decided alone, without an edited section. The viewer also offers Review the
+  change in Needs review.
+- **Skill version:** read `configure(skill="skill-name@3")` using `skill_review.skill`, then
+  keep the returned `skill.version` as `reviewed_version`. Use
+  `configure(skills=[{op: "approve", name: "skill-name", version: reviewed_version}])` or
+  `configure(skills=[{op: "reject", name: "skill-name", version: reviewed_version, note: "The user's reason"}])`.
+  Both decisions must carry the loaded version; its author cannot approve it. Settings → Skills
+  offers the same decision.
+- **Watch return:** read its signal (Explore changes nothing), then act only on the user's choice
+  among the task's `review.responses`. Resume origination:
+  `configure(watch_handoff={action: "confirm", task: "T-42"})` returns only its original parked
+  lead entry with its stage and work retained. Add to origination (when the origin is
+  gone): `{action: "add", task: "T-42", list: "the leads list the user chose", stage?}`;
+  when `responses` offers `add_company` (a watched person's new company), identify the company with
+  `search` first and pass its id as `entity`.
+  Dismiss: `{action: "dismiss", task: "T-42", note?}` closes this response only; monitoring,
+  evidence and other origins' reviews stay. Never pick a list or stage yourself. Report a refused
+  Resume as it is; the review stays open for Add or Dismiss.
+- **Held sharing:** one of the user's own emails, meetings, threads or email attachments that the
+  sharing check held (`review.review.reason` says why, never the content). Only its author is
+  asked. Share it only when the user names who should see it, with `share(source_id="src_…",
+  scope=…)`; or keep it where it is with `share(source_id="src_…", scope="private", keep_held=true)`,
+  which moves nothing and stops the question. The viewer offers Share and Keep private in Needs review.
+
+Assignment grants no source or approval rights. Report a permission or stale-version refusal;
+reread and ask the user again instead of falling back to Done. Decline means “not me”, not a
+rejection of the proposal. Reviews whose tasks are declined can remain unresolved in their domain.
+
 ## Rules
+
+- **Task list types.** For a user's own task workflow, use `configure(list_types={create: {name, kind: "tasks",
+  scope: "private", stages: [], fields: []}})` or duplicate a visible task type. Preview and confirm type edits
+  through `configure(list_types=…)`. The lifecycle keys stay; extra stages describe open work. Use `follow_ups`
+  for ordinary task completion and declines, preserving assignment, outcome and visibility rules. Settle
+  review tasks with their domain actions above.
 
 - **Firm members only.** Tasks go to members of the firm, by email or full name. A first name is
   fine only when one member has it; if the tool says someone is not a member, ask the user.
@@ -43,6 +97,26 @@ Alludium Brain, and their answer goes back to the person who asked. Use the Allu
 3. Reply with the ref(s) the tool gives and any warning, in one or two lines. When `to` was
    everyone or a responsibility, name who it went to: if someone was not meant to be asked, offer to
    cancel their task.
+
+## Ask one of several people, a group or the admins
+
+When the user wants it done once, by whoever gets to it ("ask the admins", "Priya or Tomas,
+whoever is free", "ask Partners"), it is one **shared task**, not a task each:
+
+- `to: "admins"`: the firm's admins as they are now. A tool refusal that says only the admins can
+  do something gives the form to send. For marking someone "Do not watch" it is
+  `{kind: "do_not_watch", to: "admins", about: [the person or company], why}`: when an admin marks
+  them, the task is done for every admin, credited to that admin; it can't be marked done by hand.
+- `to: {"group": "Partners"}`: a managed group; its members follow the group, so someone who joins
+  later sees it too. Choose a managed group the user belongs to, or use the firm's admins above.
+- `to: ["Priya Raman", "Tomas Berg"], each: false`: exactly those people. Without `each: false`, a
+  list of people is still one task each.
+
+Confirm as usual, saying it is one task any one of them can do and that it is done for all once one
+of them does it. A collation is always one task each. Reply with the one ref.
+
+Asking grants nothing else: an admin still marks "Do not watch" with their own rights, and a
+member still sees only the sources they can already see.
 
 ## Ask for access to a meeting or email
 
@@ -144,7 +218,33 @@ their list:
 7. If the user can't or won't do it, `update` with `status: "dismissed"` and a `reason` they
    agree; the person who asked sees it.
 
+On a **shared task** (`assignee.kind` people, group or admins) the user is one of several:
+
+- Completing it closes it for everyone. If another member got there first, the tool refuses with
+  who did it and when ("Already done by Priya on 5 Nov"): tell the user, nothing changed.
+- Declining means "not me": it stays open for the others, and only the last member's decline
+  closes it as declined. The task lists this round's declines.
+- Any current member can reopen a closed one (`status: "open"`); it keeps its ref and history.
+  Once it has been reopened, pass the `cycle` you loaded with every change (the task says so): a
+  change without it is refused, as it may have been made before the reopen.
+- Notes and documents each member makes stay their own drafts; only what the one who completes it
+  approves is shared.
+
+## Comment on a task
+
+Whoever asked and whoever a task is for can comment on it, open or done, never once cancelled
+("comment on T-42: which customers did you mean?"). Show the user the comment's words first, then
+`capture` with `comment: {task: "T-42"}` and `text`; leave `scope` out. It is seen by those taking
+part when it is written, and they are emailed that there is one, never its words. `follow_ups`
+with `task` lists the comments the user can see, oldest first. A follow-up from a source takes no
+comments.
+
 ## Your lists
+
+- **Needs reassignment:** an open shared task with `needs_reassignment: true` has nobody left
+  who can answer this round. Membership changes close nothing. For its requester, confirm a new
+  ask to an eligible group/admins (or named people), then offer to cancel the old task after the
+  replacement is confirmed. Keep its ref and history separate; do not copy private drafts or comments.
 
 - **Asked of you**: `follow_ups` (default view) lists the user's follow-ups and the tasks
   colleagues asked of them; a row with `request` is a task, `request.requested_by` asked for it.

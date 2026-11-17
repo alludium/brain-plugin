@@ -300,3 +300,11 @@ On a yes, for this one company only:
 3. **Offer to share** the private items in one line ("Filed 4 emails and 1 document, private
    to you. Share them with the firm?"); on a yes, `share` each with `scope: "firm"`.
 4. **Answer from the brain**: call `entity_brief` again and answer from it, as usual.
+
+### When the user asks to rename a person or company
+
+Use `entity_brief(fields: true)` to read the editable Name, permitted evidence
+and revisions. Follow the note skill's rename workflow: confirm the intended
+value, effective date, reason and audience, then `capture(field_edit)` with only that typed edit.
+Never write a reserved name fact or automatically retry a stale edit. Ordinary briefing does not
+request the editable catalogue unless needed.

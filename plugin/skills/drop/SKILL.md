@@ -3,14 +3,17 @@ name: drop
 description: Upload files (pitch decks, data-room documents, memos, spreadsheets) to the firm's Alludium Brain without reading them. Use when the user attaches or points to files and says to drop, file, add or upload them to the brain, for example "drop this deck into the brain" or "file the Acme data room". Also uploads the firm's Word reference document (reference.docx) that styles Word exports. Also use it to offer, never silently, when the user shares a deck or document without asking to file it.
 ---
 
-For a user choosing a local file in chat, call `request_upload(interactive=true)` first. The Add
-Source card shows their signed-in firm and name, lets them choose Only me or Whole firm,
-and transfers the original directly from their computer. It does not need a code sandbox
-or a desktop extension. The card follows processing and offers View source. Do not report a
-completed upload until processing is done. If the host cannot display the card, offer the
-browser Add Source link returned by the tool. For task outcomes, revisions, provenance or
-explicit entity links, use the existing script flow below so that context is preserved; do not
-silently replace it with an ordinary picker upload. Never request or display a card's transfer
+For a user choosing a local file in chat, call `request_upload(interactive=true)` first. If the
+user said what the file is, add only `title`, `doc_type` (e.g. `pitch_deck`), `entities` (the
+company it is about) or `hints`; the card files the chosen file with them. Pass no other field
+with the picker: it is refused. The Add Source card shows their signed-in firm and name, lets
+them choose Only me or Whole firm, and transfers the original directly from their computer. It
+does not need a code sandbox or a desktop extension. The card follows processing and offers View
+source. Do not report a completed upload until processing is done. If the host cannot display the
+card, offer the browser Add Source link returned by the tool; it does not keep the title, type,
+entities or hints. For task outcomes, revisions, original dates or provenance from another
+system, use the existing script flow below so that context is preserved; do not silently replace
+it with an ordinary picker upload. Never request or display a card's transfer
 token. If sign-in changed, open a fresh card so the user can see the current firm and identity.
 
 
@@ -49,8 +52,8 @@ When this skill is loaded through MCP without an installed plugin, the tool resu
 same helper source as `scripts/upload.py`. If this host can run Python, save that exact source to a
 temporary file and use its absolute path in the commands below; do not guess an installed skill path.
 If this host cannot run Python, use the Add Source card or browser link for ordinary uploads.
-For operations the picker cannot preserve (original dates, provenance, task outcomes, revisions,
-entity links or a Word reference document), explain the missing transfer capability and offer a
+For operations the picker cannot preserve (original dates, provenance, task outcomes, revisions
+or a Word reference document), explain the missing transfer capability and offer a
 host with Python or the Brain CLI. Do not silently discard that context to make an upload succeed.
 
 ## Steps
@@ -121,14 +124,20 @@ host with Python or the Brain CLI. Do not silently discard that context to make 
    ```
 
    Copy each `upload_url` exactly; they are signed and expire after about 15 minutes. If the
-   script reports `FAIL … expired`, call `request_upload` again for those files. If files fail
-   for another reason (the host cannot be reached, a proxy or network refusal), offer the
-   fallback for those files, quoting one `FAIL` line.
+   script reports `FAIL … expired` or `storage refused the upload`, call `request_upload` again for
+   those files: it reuses the same documents and jobs with fresh URLs. If it reports `headers differ`,
+   a fresh URL would fail the same way: rewrite those files' plan entries with the exact
+   `upload_headers` from the result (every header, same values) and run `--put` again once. If it reports `try again
+   once` (a 5xx or a timeout), run `--put` again once for those files with a fresh plan; if they
+   fail again, report the `FAIL` line and offer the fallback options without saying the sandbox
+   blocks storage. If files fail because the host cannot be reached or a proxy or network refused
+   it, offer the fallback for those files, quoting one `FAIL` line.
 6. Call `job_status` with the job IDs. If any job is still `waiting_for_upload` or
    `processing`, wait about ten seconds and check again, up to four times. Then stop waiting.
 7. Report, from the script's summary and `job_status`: how many files were uploaded, which jobs
    are done, each file's type (its `Type:` line), any failures or warnings (for example "no
-   text layer, OCR needed", or one kept private), and each file as its link from `job_status`
+   text layer, OCR needed", or one kept private), a failed file's reason as `job_status` gives
+   it (and, when it says so, that Try again is on its source page), and each file as its link from `job_status`
    (never its source ID). Do not describe what the
    files contain: you have not read them.
 8. If a job's `Type:` line says the brain is not sure, ask the user what that file is, using the
@@ -169,6 +178,12 @@ This sandbox cannot reach Alludium Brain's storage, so the files never left. Off
 3. **Allow the upload host, where supported.** On Team/Enterprise an org owner can allow the host from the `EGRESS FAIL` or `FAIL`
    line under Organization settings → Capabilities → Code execution → network egress. Then run
    the drop again. The personal-plan package-manager toggle alone does not promise access to this host.
+   In Claude Code, the sandbox's own network allowlist decides: the user can add the host from the
+   `FAIL` line to the sandbox's allowed domains, or run the `--put` command themselves outside the
+   sandbox. Do not turn the sandbox off yourself.
+
+The browser page and the Add Source card take one file up to 25 MiB. For a larger file, go straight
+to 2 or 3 and say why.
 
 The jobs from `request_upload` wait for the files for about an hour, then fail; nothing else
 needs undoing.
