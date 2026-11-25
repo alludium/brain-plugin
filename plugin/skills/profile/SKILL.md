@@ -1,6 +1,6 @@
 ---
 name: profile
-description: 'Save and manage the user''s own private memory in Alludium Brain. Use for requests to remember how the assistant should respond to or address the user (recurring format, language or tone), even without a named Brain task. Use for explicit remembering ("Remember: start every brief with risks", "remember that I…"), clearly stated ongoing preferences ("I like my briefs short", "I prefer…", "from now on…", "always…", "never…"), corrections, "forget that", "show my profile", or learning a writing style. Capture ongoing preferences even when mentioned during another task; do not merely promise to follow them in this chat. One-off requests and inferred preferences are not authorization to save. Not for company/person facts (use note) or firm-wide conventions (use onboard).'
+description: 'Save and manage the user''s own private memory in Alludium Brain, on their request. Use for explicit requests to remember or save something about the user, including how the assistant should respond to or address them (recurring format, language or tone) even without a named Brain task ("Remember: start every brief with risks", "remember that I…", "save this"); a remember request is saved, not just kept in this chat. Also use for requested corrections, "forget that", "show my profile", reading saved preferences or style when the user asks to use them, learning a writing style from text the user chooses, and turning learning from sent mail on or off. A stated preference without a save request is neither saved nor offered for saving. Not for company/person facts (use note) or firm-wide conventions (use onboard).'
 ---
 
 # Your profile
@@ -8,33 +8,27 @@ description: 'Save and manage the user''s own private memory in Alludium Brain. 
 The profile is the user's own memory in Alludium Brain: their preferences, remembered instructions and
 writing style. Only they can see it; it is never searched, summarised or shared with the firm, and
 it follows them to any host connected to the brain (Claude, ChatGPT, the nightly run). Use the
-connector's `configure` tool with `me`, always on its own (no firm sections in the same call).
-The connector lists `me` by name and one line; if a change below needs a field this skill does not
-show, `configure(describe=["me"])` returns every field and allowed value before you write.
+connector's `get_config` and `configure` tools with `me`, always on its own (no firm sections in the same call).
+`get_config(describe=["me"])` gives its fields, allowed values and rules; use it before writing
+profile fields you don't know.
 
 ## Rules
 
 - **About the user, not about others.** "Remember that I sit on Ferrolith's board" goes here.
   "Remember that Acme's CFO left" is a note about a company: use `note`. A firm-wide rule ("our
   memos use these headings", "deal stages are…") is firm configuration: use `onboard`.
-- **Save clear ongoing preferences now.** An explicit "remember" request authorizes saving; do
-  not ask again. Also save a clearly stated ongoing preference ("I like my briefs short") without
-  requiring the word "remember", including when the user mentions it during another task. This is
-  their private profile, not consent to file or share company material. A clear request to remember
-  how you should respond requires a profile write before your final answer; applying it only in
-  this chat is not completion. General response preferences (language, tone, forms of address or
-  recurring format) belong to `general`, even when no Brain task is named. Tell them what you saved.
-- **Do not turn a one-off request into memory.** "Shorten this answer" or "for this brief only"
-  applies to the current task. Never infer and save a preference from behaviour or repeated edits
-  without asking. You may offer once: "Shall I remember that you like shorter briefs?" Quoted
-  examples, another person's preferences and hypothetical statements are not the user's preference.
+- **Save only on explicit request.** Save when the user asks ("remember…", "save…"), passing
+  their request in their words in `said` on every added item. "Remember…" or "save…" is the request
+  itself: save it in that turn; keeping it only in this chat does not remember it. A stated
+  preference without a save request is neither saved nor offered for saving. General response preferences use `general`.
+  Tell them what was saved only after the write succeeds.
+- **Keep one-off requests in the current task.** Quoted examples, another person's preferences,
+  hypothetical statements, behaviour and repeated edits are not authorization to save.
 - **Inferred writing styles need approval.** A writing style is saved pending; the server uses it
   only after `approve_style`, which you call only on the user's yes. This separate style approval
   does not apply to preferences the user directly stated.
-- **The profile never changes who can see what.** An instruction such as "share my notes on
-  portfolio companies" can inform a note audience recommendation, but is not consent. The note
-  skill asks before filing unless explicit authorization during this conversation already covers
-  the note and audience, including an earlier turn.
+- **The profile never changes who can see what.** An instruction about sharing never shares
+  anything: share only when the user asks and confirms the audience.
 - **Never store secrets.** No passwords, keys, personal data about others beyond a name, or
   anything the user asks you not to keep.
 - **Role and focus come from the team.** The profile shows the user's role and focus areas from
@@ -44,7 +38,7 @@ show, `configure(describe=["me"])` returns every field and allowed value before 
 
 ## Remember something
 
-1. Read the current profile with `configure(me={})`. For an explicit correction, edit the matching
+1. Read the current profile with `get_config(me={})`. For an explicit correction, edit the matching
    item rather than leaving contradictory old and new items. If the same preference already exists
    for the same topic, keep it once; the same wording for different topics is separate guidance.
    If a save cannot be verified, say so; do not claim it was remembered.
@@ -59,7 +53,7 @@ show, `configure(describe=["me"])` returns every field and allowed value before 
    - `about`: their role or focus in their own words.
    - **For one firm skill**: a preference or instruction with `topic: "skill:<name>"`, for example
      `skill:ic-prep` "Lead my IC memos with the risks", or `skill:reach-out` "Never mention our
-     fund size". It is added to that skill each time they run it, and to nothing else. Use the
+     fund size". It is used when they ask for their saved guidance while running that skill. Use the
      skill's name as `configure`'s description lists it. If they want the procedure itself to
      differ, not just a line of guidance, offer their own version of the skill (the `playbook`
      skill).
@@ -75,14 +69,14 @@ show, `configure(describe=["me"])` returns every field and allowed value before 
 
 ## Show, change or forget
 
-- **Show**: `configure` with `me: {}`. Show the profile grouped as it comes back, with each item's
+- **Show**: `get_config` with `me: {}`. Show the profile grouped as it comes back, with each item's
   ID, where it came from and when. Do not add anything of your own.
 - **Change**: `me: {"edit": [{"id": "prf_…", "text": "…", "topic": "…"}]}`.
 - **Forget**: `me: {"forget": ["prf_…"]}`; forgetting the writing style's ID also removes its
   examples. "Forget everything about me" is `me: {"forget": ["all"]}`: confirm once first,
   wait for the user's yes, then delete. Permission to save a preference does not waive this check.
-- When the user names an item by its words rather than its ID, read the profile first and pick
-  the item; if two could match, ask which.
+- When the user names an item by its words rather than its ID, read `get_config(me={})` to identify
+  the saved item; if two could match, ask which.
 
 ## Learn my writing style
 
@@ -110,11 +104,10 @@ cold emails and declines into one style.
    decline style learns from declines, not from every sent email. Skip forwarded or quoted text and
    other people's replies. Six to twelve pieces are enough (five for a purpose, if that is all
    they have).
-   **Mail fetched through a connector**: offer to file the messages you will learn from, private,
-   with `capture` (their system and message IDs, `scope: "private"`), before saving the style. Then
-   cite each one by its `source_id`, so the excerpts stay references into their own filed mail and
-   go if they delete it. File them only on their yes. If they say no, cite the messages by system and
-   external ID instead.
+   **Mail fetched through a connector**: file the messages only if the user asks, privately with
+   `capture` (their system and message IDs, `scope: "private"`). Cite filed messages by `source_id`
+   so excerpts stay references into their filed mail and go if deleted. Otherwise cite the messages
+   by system and external ID.
 2. **Describe the style** in five to eight short lines: tone, typical length, structure (bullets
    or prose, what comes first), how they open and sign off, words or habits they use, and what
    they avoid. Pick two or three short excerpts (a few sentences each, word for word) that show it
@@ -133,39 +126,37 @@ cold emails and declines into one style.
    the current style of the same purpose. Reply in one line: "Saved your writing style for cold
    emails (learned from …) [prf_…]" (or "your writing style" for the general one).
 
-## When the digest offers a style
+## Sent-mail classification
 
-`whats_changed` gives `style_nudges` once five or more of the user's own sent emails of one purpose
-have arrived since that purpose's style was approved, or ever, with none yet. These emails were
-classified when they were filed. Offer the update in one line, and on the user's yes, follow "Learn
-my writing style" above for that `purpose`. Read the emails by their `source_ids`: they are already
-the user's own filed sources, so cite them by `source_id`. When updating, start from the current
-style and change only what the new emails show. Save it pending and show it as usual. Never draft
-or save one unasked. If they say "not now", call `me: {"not_now": "<purpose>"}`: the offer comes
-back only after five more of their emails of that purpose.
+Only on the user's request "Turn on learning my style from my sent mail", call
+`configure(me={"learn_style_from_sent_mail": true})`. For "Turn off learning from my sent mail",
+call `configure(me={"learn_style_from_sent_mail": false})`. Do not offer either action.
+This opt-in is off by default and covers newly filed sent mail. With it on,
+`get_config(me={})` lists counts and source IDs per purpose the user can ask to learn from. Counts are data, not an offer
+to learn; learn a style only when the user asks, from text they choose, using the pending approval
+flow above. `false` turns classification off.
 
 ## How other skills use it
 
-`brief`, `prepare-meeting`, `whats-new` and `note` read fresh task guidance at the start of each
-new task using `configure(me={"task":{"topic":"briefs"}})` (choose its topic; add `skill` for a
-firm workflow). For drafts in the user's name, use topic `writing` and the writing `purpose` when
-known. `me: {}` still reads the complete profile for showing, editing or forgetting items.
-If an older server returns the whole profile, select only active task/general/never and matching
-skill guidance, never pending styles or unrelated topics. Follow it: it changes length, order, emphasis and voice, never citations, what is cited, or
-who can see what. Only approved styles are used, never a pending one. For a draft of one purpose
-(a cold email, an intro request, a decline), use that purpose's style from `styles` for voice, else
-the general `style`. The firm's template for that kind of message, if it has one, still decides
-what the message must contain. A request in the
-moment overrides the profile for that task. Drafts in the user's name (the `ic-prep` memo, an email)
-use the writing style; firm documents keep the firm's own conventions (headings, sections) from the
+When the user asks to use saved preferences or style, asks what is remembered about them, or
+names a preference, `get_config(me={})` reads their whole profile, while
+`get_config(me={"task":{"topic":"briefs"}})` reads one task's active guidance (choose its topic;
+add `skill` for a firm workflow). For a requested draft in their style, topic `writing` and an
+optional `purpose` return the approved style or its general fallback. Saved skill guidance is
+read this way on request; firm-skill reads do not attach it.
+When requested, relevant active guidance shapes format, order, length and voice, never citations
+or access. Pending styles and unrelated topics are not used. The current user request takes
+precedence. The firm's template still determines the required content. A request in the
+moment overrides the profile for that task. Drafts in the user's name (a memo, an email)
+use the writing style when requested; firm documents keep the firm's own conventions (headings, sections) from the
 firm configuration.
 
 
 For “open my account/settings” or workspace switching, call `open_account()` to show
 the account card. For “which workspace am I in?” or a background identity check, use
-`configure(account={})` to read the data without opening a card. Reuse the current
+`get_config(account={})` to read the data without opening a card. Reuse the current
 `workspace_context`; do not repeat this lookup before every Brain call. Include that
-context on either tool to retain the current selection. Pass `account` alone to configure.
+context on either tool to retain the current selection. Pass `account` alone to get_config or configure.
 The card can approve an additional workspace in the signed-in browser and select it for
 this chat without reconnecting the assistant. Approval is explicit, revocable and lasts
 up to eight hours; membership alone is not approval.

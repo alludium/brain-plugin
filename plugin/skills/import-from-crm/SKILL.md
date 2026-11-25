@@ -1,19 +1,21 @@
 ---
 name: import-from-crm
-description: Fill the firm's Alludium Brain from its CRM (Affinity, Ahoy, Attio or HubSpot) - the companies, people and deals on a chosen list, saved view, pipeline or set of named companies, with their notes and recent meetings - through the CRM's hosted connector. Always dry-runs first, works in batches with progress, is safe to re-run (changed records are updated) and stops at a size limit. Also backfills one company the brain knows only from its CRM record, when brief, prepare-meeting or seen-before offer it. Use when the user says "import our Affinity pipeline", "import from Affinity", "load our deal list from the CRM into the brain", "backfill the brain from HubSpot", "import our Attio deals", "dry-run our Ahoy sales pipeline" or "dry-run a CRM import". Not for checking a sourcing list against the brain (use seen-before) or filing one meeting (use capture-meeting).
+description: Fill the firm's Alludium Brain from its CRM (Affinity, Ahoy, Attio or HubSpot) - the companies, people and deals on a chosen list, saved view or set of named companies, with their notes and recent meetings - through the CRM's hosted connector. Always dry-runs first, works in batches with progress, is safe to re-run (changed records are updated) and stops at a size limit. Also backfills one company the brain knows only from its CRM record, when brief, prepare-meeting or seen-before offer it. Use when the user says "import our Affinity pipeline", "import from Affinity", "load our deal list from the CRM into the brain", "backfill the brain from HubSpot", "import our Attio deals", "dry-run our Ahoy sales pipeline" or "dry-run a CRM import". Not for checking a sourcing list against the brain (use seen-before) or filing one meeting (use capture-meeting).
 ---
 
 # Import from a CRM
 
 ## Advice before action
 
+File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
+
 For “how should we bring our pipeline in?” or other advice-only questions, read
 `search(source_id="help:feed/crm-import")` and explain the supported route: select a list or view,
 preview the records and stage mapping, review scope/limit/sharing, then confirm the import.
-Use `help:feed/import-existing-data` to compare other routes. Do not start the workflow below,
+Use `help:feed/import-existing-data` to compare other routes. Do not start the import procedure below,
 inspect configuration, invent account blockers or require a full onboarding interview just to
 answer how it works. Check the actual connection and required setup when the user asks to start
-or diagnose an import. An empty pipeline is not an import blocker. The assistant filing task is
+or diagnose an import. An empty list is not an import blocker. The assistant filing task is
 for email, meetings and selected Slack threads; do not suggest it as a CRM sync mechanism.
 
 You copy CRM records from the user's CRM connector into Alludium Brain with the connector's `capture`
@@ -23,8 +25,8 @@ the CRM comes back "Updated" and is stored as a new version, whose stage, status
 facts replace the old ones. Alludium Brain links and resolves entities; your job is a faithful,
 bounded copy.
 
-This file is the workflow. How to call a particular CRM's connector (tool names, IDs, links,
-fields, known traps) is in a reference file you read once you know which CRM it is.
+This file is the import procedure. How to call a particular CRM's connector (tool names, IDs, links,
+fields, known traps) is in its bundled CRM reference file.
 
 ## Which CRM
 
@@ -38,14 +40,15 @@ Look at the tools you have and match them to a reference:
 | HubSpot (untested) | `get_user_details`, `search_crm_objects`, `get_crm_objects`, `search_owners` | `references/hubspot.md` | `hubspot` |
 
 Tool names carry a connector prefix that varies by host (`mcp__<connector>__get_lists`); match
-on the name after it. Read only the reference for the CRM in use, before any CRM call. If the
-user named a CRM, use that one. If more than one CRM is connected and the user named none, ask
+on the name after it. The CRM's bundled reference (`references/<crm>.md`) comes before the common
+steps and replaces them where they differ. If the user named a CRM, use that one.
+If more than one CRM is connected and the user named none, ask
 which. If none is connected, say which connectors this skill supports and stop. For any other
 CRM, say it is not supported yet and stop; do not improvise an import.
 
 For Attio and HubSpot, say once at the start that this skill has not been tested against that
 CRM yet, and treat any tool name or field that does not match the reference as a reason to
-stop and report it rather than guess. For Ahoy, read its reference before the common steps: it replaces
+stop and report it rather than guess. The Ahoy reference replaces
 the VC stage mapping, privacy defaults, meeting imports and date handling below. Ahoy is a bounded
 conversational trial; do not offer automatic backfill or claim live import acceptance yet.
 
@@ -109,7 +112,7 @@ here. Affinity only for now.
 - **Firm members are not imported as people.** They come from `onboard`. Link them by email
   as authors and attendees only. A person is a firm member if the CRM marks them as a user or
   internal, or one of their emails is on the user's own email domain or on a domain of a
-  member's email in `configure`. CRMs mark colleagues as external and firms change domains, so
+  member's email in `get_config(full=["members"])`. CRMs mark colleagues as external and firms change domains, so
   also flag, in the dry run, any external person whose name matches a member's: ask whether it
   is the member under an old address.
 - **No merging.** Two CRM records that look like one person or one company (the same name
@@ -120,12 +123,16 @@ here. Affinity only for now.
   person entity (not an attendee) and as `author`, and `occurred_at` always set to when the note
   was written, so "what we knew on a date" works. Alludium Brain stores the note as the
   author's and records you as the one who captured it.
+  For non-private CRM notes, `author: {name, email}` preserves that colleague's authorship and
+  adds them to the firm's members if needed; it is not a private-note import option.
 - **Meetings carry their attendees and time**: every attendee as a person entity with
   `attendee: true` and an email ref, and `occurred_at` set to the start time.
 
 ## Steps
 
-1. **Setup.** Call `configure` with no arguments. If it lists no members, stop and suggest
+1. **Setup.** Call `get_config(full=["members", "process", "connections", "admission"])`.
+   If `read_limits` names `members`, say the roster is incomplete and stop; direct the user to **Settings → Members**.
+   If it lists no members, stop and suggest
    running `onboard` first: without members, Alludium Brain cannot say who at the firm met whom.
    If Alludium Brain is not connected, a dry run can still go ahead (it reads only the CRM); an
    import cannot. Then do the reference's setup (the current user and the base for links).
@@ -134,9 +141,10 @@ here. Affinity only for now.
    each. Page with 25 at a time and stop paging once you have the requested number of
    records. If the choice is ambiguous, show the candidates (name and entry count only) and
    ask.
-3. **Agree the mappings once, in the dry run.**
-   - **Stage.** Map the list's or pipeline's stages, in their order, onto the firm's own deal
-     process (`configure` with no arguments lists its stages, and the ways out Passed, Lost and
+3. **Agree the mappings once, in the dry run.** Recent lookup state is available separately with
+   `get_config(full=["enrichment"])`; do not repeat enrichment merely because a prior call is pending.
+   - **Stage.** Map the list's stages, in their order, onto the firm's own
+     stages (`get_config(full=["process"])` lists its stages, and the ways out Passed, Lost and
      On hold): for example "Intro call" to First call, "Diligence" to Due diligence, "Declined"
      to Passed, "Lost to competitor" to Lost, "Nurture" to On hold, "Won" or "Invested" to
      Portfolio. Show the mapping as one table (CRM stage → firm stage) in the dry run. Two CRM
@@ -155,7 +163,7 @@ here. Affinity only for now.
      ("CRM: First call; brain: Due diligence since 2026-10-20"). A move the user confirms is
      recorded with `log-decision`, not by the import.
    - **Activity.** CRM stages lag reality, so check each record against its own activity: a record
-     at an open deal stage with regular board meetings, a "passed" record with recent
+     at an open stage with regular board meetings, a "passed" record with recent
      meetings, or a note that says the firm invested. Mark such a record "check" in the dry
      run, say what disagrees in a few words, and ask which stage to use. A record left
      "check" is imported without a stage or status.
@@ -188,7 +196,7 @@ here. Affinity only for now.
       ```text
       <CRM> company: <name>
       Domains: <domain>, <domain>
-      List: <list or pipeline name>
+      List: <list name>
       <Field name>: <value as returned>      (one line per non-empty field fetched)
       ```
 

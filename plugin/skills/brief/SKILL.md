@@ -1,10 +1,14 @@
 ---
 name: brief
-description: Answer "what do we know about X?" and "who has met them?" from the firm's Alludium Brain, with every claim cited to its source. Use for any question about a company, founder, investor, LP, fund, customer or deal the firm may have touched, for example "what do we know about Acme", "who's met Maya Lindqvist", "have we talked to Kestrel", "what's our history with Copperbeck". Offers, never silently, to file new information the user adds.
+description: Answer "what do we know about X?" and "who has met them?" from the firm's Alludium Brain, with every claim cited to its source. Use for any question about a company, founder, investor, LP, fund, customer or deal the firm may have touched, for example "what do we know about Acme", "who's met Maya Lindqvist", "have we talked to Kestrel", "what's our history with Copperbeck". Files new information only when the user asks.
 ---
 
 Search returns data without opening a card. Use its results to answer or resolve the entity, then
 call `entity_brief` when a company/person brief is useful; do not create an extra search card.
+
+If the connector lists `show` (cards on request), `search` and `entity_brief` return text and open no
+card. When the user asks to see a page ("show me Acme", "pull up Maya", "open her card"), or a page
+answers better than prose, look the entity up, then call `show(entity=<id>)`. Otherwise answer in text.
 
 
 # Brief: what the firm knows
@@ -16,12 +20,15 @@ then label it as not from the brain.
 For a company brief, the required `entity_brief` arguments include `fit_check: true` and
 `insights: true`, even when the user wants only a short summary. Gather those checks before
 deciding what fits in the answer; the tool's meeting/screening examples do not limit this workflow.
+Also set `fit_check` when the user asks about fit or to prepare a meeting or IC, and `insights`
+when preparing a meeting or screening a company. Learning-run insights describe past decisions,
+including counterexamples and useful questions; they are never a rule or a reason to reject a company.
 
-For the firm’s own funds, use `search(view="funds")`. Ordinary `search(type="fund")` also
+For the firm’s own funds, use `lists(list="funds")`. Ordinary `search(type="fund")` also
 finds funds mentioned in sources that other firms manage; a mention is not ownership.
-For a directory rather than a company brief, use `search(view="list", type="organization")` or
-`view="people"`. `query` filters names, aliases and identity domains; `status`, `tags`, `kind`
-(people) and `relationship` narrow it. `sort`, `direction` and `group_by` apply to the complete
+For a directory rather than a company brief, use `lists(list="companies", filters={type:"organization"})` or
+`lists(list="people")`. `filters.query` matches names, aliases and identity domains; `filters.status`,
+`tags`, `kind` (people) and `relationship` narrow it. `sort`, `direction` and `filters.group_by` apply to the complete
 visible result before `limit`/`offset`; use returned totals, never count only the current page.
 A tag can classify a person or company only where its cited evidence is visible.
 
@@ -37,44 +44,43 @@ A tag can classify a person or company only where its cited evidence is visible.
 - **Private material.** The tools return only what this user may see. Mark anything with scope
   `private` as "(private to you)" and remind the user not to forward it.
 - Do not paste whole sources or the full `entity_brief` page back to the user.
-- **Offer to file what the user adds, once.** If the user adds something the brain lacks (a
-  view, a figure, news from a call), offer once in one line ("Note this in Alludium Brain, private to
-  you?") and file it with `note` only after a yes. Never offer to file what the brief returned.
-- **Offer to fix what the user says is wrong, once.** If the user says the brief is wrong about
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
+  If the user asks to save something they add, the `note` skill
+  describes filing it with confirmation of what and who sees it before writing.
+- **Correct only on request.** If the user asks to fix the brief's account of
   who met whom, which company a source is about, or what a name means ("I met Yusuf last week,
-  it's in my notes", "that email isn't about Acme", "FC is Ferncastle"), offer once to fix it and
-  teach the brain, and do it with the `note` skill's "Teaching the brain" after a yes, naming the
+  it's in my notes", "that email isn't about Acme", "FC is Ferncastle"), the `note` skill's
+  "Teaching the brain" section describes the correction. Confirm before writing, naming the
   source by its id from this brief. A wrong figure is a correction note with the figure as a fact.
-- **Outside sources, offered once.** When the brief has the line "Outside sources: on for the
+- **Outside sources on request.** When the brief has the line "Outside sources: on for the
   firm" and the company or person has no description, was never looked up, or was last looked up
-  more than six months ago, offer once in one line: "Look up <name> in outside sources (its
-  website, the search providers the firm has on, such as Exa search, or the firm's data
-  provider)? Only its name and domain are sent." On a yes, call `entity_brief` with
-  `enrich: true` for that one entity, answer from what the brain has now, and say the outside
-  sources arrive on its page within a minute or two. Never without a yes, never for a list, and
-  never when the line is absent (the firm has it off). Its result says what was asked and, when
+  more than six months ago, report that gap. If the user asks for an outside lookup, explain
+  the providers (its website, the firm's search or data providers, such as Exa search) and that
+  only its name, domain or LinkedIn URL are sent. On their approval, call `request_enrichment(entity=<id>)`
+  for that one entity, answer from what the brain has now, and say the outside
+  sources arrive on its page within a minute or two. Read `entity_brief` afterwards for the results.
+  Never without a yes, never for a list, and
+  never when the line says outside sources are off for the firm. Its result says what was asked and, when
   nothing was, why: pass that on in one line, naming each provider as the result does ("Perplexity
   search", "Exa search"). If you search the web yourself, send only the name
   and domain, never the firm's notes, stages or thesis.
-- **Backfill only when asked.** When a company's brief says `coverage` "crm_only", offer
-  to fill it in (below) and wait for a yes. Never backfill without one, and never for a list.
+- **Backfill only when asked.** `coverage` "crm_only" means only a CRM record is available.
+  A backfill is available on request (below), for one company, never for a list.
 
 ## Steps
 
-0. **Current guidance for this task.** Call `configure` with `me: {"task": {"topic": "briefs"}}`
-   at the start of every new task, even in the same conversation; do not reuse an earlier profile.
-   If an older server rejects `task`, read `me: {}` instead. Some older servers return the whole
-   profile: apply only active relevant items, never pending styles or another task's preferences.
-   Follow the user's `briefs` preferences, their `never` and `general` items
-   and any remembered instruction for this kind of task; preferences filed under another topic are
-   for other tasks. They set length, order, emphasis and voice, and win over the default shape
-   below: a length limit counts everything you write, so drop the closing Sources list before
-   cutting content, and keep every inline source link whole (its title and URL as the result gives
-   them); what they want first goes first, and what they want last goes last, after everything
-   else. They never remove inline citations or add anything uncited, and never change who can see
-   what: an instruction about sharing only means you offer to share, and nothing is shared without
-   the user's yes in this conversation. A request in this conversation wins over the profile. If the
-   call fails, carry on with the defaults.
+0. **Saved guidance on request.** If the user asks to use their saved preferences or style, asks
+   what is remembered about them, or names a preference, read
+   `get_config(me={"task": {"topic": "briefs"}})`; add `"skill": "<name>"` while running a firm
+   skill, for that skill's saved guidance. `get_config(me={})` reads the whole profile. Read it
+   again on each such request, since it can change between requests (for example in Settings). Use
+   what it returns in this answer: its headings, order, length and voice take the place of the
+   default shape below. A length limit counts everything you write, so drop the closing Sources
+   list before cutting content, and keep every inline source link whole. Pending styles and
+   unrelated topics are not used, and the current request takes precedence. Citations and access
+   never change: an instruction about sharing never shares anything; share only when the user asks
+   and confirms the audience.
+
 1. Call `search` with the name the user gave (`limit: 20`).
    - One entity matches: use it.
    - Several share the name (`shared_name`): the one listed first is the one the evidence or a
@@ -87,8 +93,8 @@ A tag can classify a person or company only where its cited evidence is visible.
      unless their words already name a detail of one of them.
    - None match: say the firm has nothing on it. Offer `note` if the user wants to start a record.
 2. Call `entity_brief` with `entity` set to the entity's ID (`org_…`), and for a company
-   `fit_check: true` and `insights: true` (`thesis_check` is fit_check's older name). If its `coverage` is "crm_only" (CRM record only), offer the backfill
-   below before answering.
+   `fit_check: true` and `insights: true` (`thesis_check` is fit_check's older name). If its `coverage` is "crm_only" (CRM record only), report that coverage; a backfill is
+   available on request below.
    - **Against our thesis.** `fit_check` judges each part of the firm's thesis (stage, sector,
      region, cheque, each criterion) as met, not met or unknown, each with exact quotes, and gives
      an overall `fit` (fits, partial, no_fit, unknown) with a reason. It is cached, so asking
@@ -108,7 +114,7 @@ A tag can classify a person or company only where its cited evidence is visible.
      written. Give the score as the scorer's, component by component with its reason, cited;
      never rescore it. Show a draft as written and say the user sends it from their own email.
      `next_step` is what to offer: triage with `log-decision` only on the user's word. For the
-     whole Inbox, `search` with `view: "inbox"` (and `tab`) lists the leads.
+     whole Inbox, `lists` with `list: "inbox"` (and `filters.tab`) lists the leads.
    - **Past cases like this.** `insights` lists what the firm's learning runs found in past
      decisions on companies with the same tags: each with its counts, its cases and the ones that
      went the other way. Give them as the firm's past decisions, cited, marked reviewed or not;
@@ -128,7 +134,7 @@ A tag can classify a person or company only where its cited evidence is visible.
      brief, the values beside it and why, and any source giving another value for the same date:
      report both, never pick one.
      Put dates in `as_of`, not in the query words.
-   - **Your follow-ups.** `follow_ups` lists the user's own open commitments about this entity
+   - **Your follow-ups.** The `follow_ups` field lists the user's own open commitments about this entity
      (and what others promised them, `waiting_on`). When there are any, end the answer with them,
      overdue first, each with its ID. They are the user's alone: never put them in anything meant
      for someone else.
@@ -149,10 +155,10 @@ A tag can classify a person or company only where its cited evidence is visible.
      ones, show both sides of a conflict, and never add, convert or estimate a figure yourself.
      For anything others will read, pass `audience: "firm"` so only firm-shared sources count.
      If a figure is missing because its source is filed to a group the user is not in (the fund
-     administrator's statements, say) and the user holds `run_firm_reports` (`configure` says so),
+     administrator's statements, say) and the user holds `run_firm_reports` (`get_config` says so),
      add `as_firm: true`: such figures come back marked restricted, with the kind of source, its
      date and its group but never its text. Quote them as restricted; never ask what the source says.
-     When the firm has a report template for it (`configure` lists templates; a portfolio review
+     When the firm has a report template for it (`get_config` lists templates; a portfolio review
      or an LP update), pass `template` with `as_of` instead of `keys` and `compare_to`: one call
      returns each of its sections' figures for the period, with companies past its thresholds
      under "Needs attention".
@@ -167,27 +173,32 @@ A tag can classify a person or company only where its cited evidence is visible.
      firm did not record (a founder's gender or background). A firm template with pipeline
      figures (`pipeline_report`) works as above, with `view: "pipeline"` and `template`.
    - **LPs** ("who are our LPs?", "who's in Fund III?", "how is the Fund III raise going?"): one
-     `search` with `view: "lps"` and an empty `query` (`fund` for one fund, `type` organization or
+     `lists` with `list: "lps"` (`filters.fund` for one fund, `filters.type` organization or
      person): each LP with its funds and commitment. A fund's `entity_brief` gives its `lps` and
      its `raises` (the firm's fundraise lists for it, when it has any: count per stage and committed
      total).
-   - **The pipeline** ("what's in diligence?", "show me the pipeline"): one `search` with
-     `view: "pipeline"` and an empty `query`, adding `stage` (a stage's name) for one stage. It
+   - **The pipeline** ("what's in diligence?", "show me the pipeline"): one `lists` with
+     `list: "pipeline"`, `view: "board"`, adding `stage` (a stage's name) for one stage. It
      lists each company at the stage with since when and its checklist progress, and hosts that
-     show views draw it as a list by stage. A firm with several pipelines: `search` with `list`
-     (a pipeline list's key, e.g. `fund_ii`) gives that pipeline's board, and a brief's
+     show views draw it as a list by stage (with `show` listed, draw it with
+     `show(list="pipeline", view="board")`). A firm with several pipelines: `lists` with `list`
+     (a pipeline list's key, e.g. `fund_ii`) gives that pipeline's board (`show(list="fund_ii",
+     view="board")` draws it where `show` is listed), and a brief's
      `pipelines` gives the company's stage on each pipeline besides the firm's own (`process`).
    - **A list** ("what's on the LP list?", "who's warm on the Fund III raise?", "my watchlist"):
-     one `search` with `list` (its key or name) and an empty `query`, adding `stage` for one
+     one `lists` with `list` (its key or name), adding `stage` for one
      stage. It gives each entry's stage and values, the list's totals and last contact.
-     `search` with `view: "lists"` lists the lists the user can see; `portfolio` is a
+     General and firm-created stages may declare `meaning` (`open`, `won`, `lost`, `declined`,
+     `on_hold`); use that value when explaining outcomes, never guess from a stage's name.
+     An absent meaning is unspecified. Meaning alone triggers no action or status change.
+     `lists()` lists the lists the user can see; `portfolio` is a
      built-in list and the firm's own pipeline is the list keyed `pipeline`. A brief's `lists`
      says which of them an entity is on. A list that is not the firm's (`scope` private, group
      or people) is shown only to some: never mention it in anything meant for someone who may
      not see it.
    - **By sector, theme or geography** ("climate companies we've met this quarter", "what do
      we know about our fintech deals"): one `search` with `tags` from the firm's vocabularies
-     (`capture`'s description lists them; `configure` gives them in full), for example
+     (`capture`'s description lists them; `get_config` gives them in full), for example
      `tags: ["sector:Climate"]`, `type: organization` and an empty `query`. A tag finds the tags
      below it too. Each entity comes with its last meeting: keep those in the period asked about.
      Add a `query` to search those entities' sources instead.
@@ -206,10 +217,10 @@ A tag can classify a person or company only where its cited evidence is visible.
    cannot open (`not_shared`: how many). `not_shared` lists them as "Tomas met Maya Lindqvist
    (Acme AI) 3 times, last 28 October": only who, which company, when and whether a meeting or an
    email, with their ids. Say exactly that and no more: never guess what was discussed, and don't
-   cite those ids as sources. Offer to ask for access; on a yes, `follow_ups` with
-   `ask: {kind: "access", access: [the ids], why: "the user's words"}` asks each one's author, who
+   cite those ids as sources. Offer to ask for access; on a yes, `update_list` with `list: "tasks"` and
+   `ops: [{do: "ask", kind: "access", access: [the ids], why: "the user's words"}]` asks each one's author, who
    decides. A person known only from such meetings has no page of their own (`entity_brief` finds
-   nothing): `search` with `view: "network"` and their name still says who knows them.
+   nothing): `lists` with `list: "network"` and `filters.query` their name still says who knows them.
    A busy entity's brief is read from its newest 200 sources and lists only the newest 25
    sources, 25 interactions and 10 notes, each note cut at 600 characters (`text_cut`); `more`
    says how many of each were left out and `sources_total` how many sources there are. When the
@@ -217,22 +228,23 @@ A tag can classify a person or company only where its cited evidence is visible.
    entity's name and the topic (and `limit: 20`) rather than saying the brain has nothing.
    To read one source in full (a cut note, an email you cite), call `search` with its
    `source_id` (and the citation's `span_id` to get the quoted passage). Fresh searches and source reads
-   return useful text and structured data without opening another card. Existing cards can still
+   return useful text and structured data without opening another card; where `show` is listed,
+   `show(source=…)` opens a source as a card when the user wants to read it there. Existing cards can still
    open a source through their citations: Original and Extracted text, with read-only spreadsheet,
    Word and PDF previews. Office PDF layout needs the private converter to be enabled.
    `source_preview` is an app-only byte transport used by that card, not a model tool to call or
    a way to put binary files into the conversation. Never claim a native host rendered the card
    unless the user or a live host check confirms it. For questions across
    the firm ("who covers what", "who have we met at Copperbeck", "how is the portfolio doing"),
-   `search` with an empty query and `view` (`list`, `people` or `portfolio`) returns rows with
+   `lists` with `list` (`companies`, `people` or `portfolio`) returns rows with
    last contact, who covers each, and the portfolio's latest figures by fund.
 4. Follow relations that change the picture: founders, investors, `similar_to` companies and
    people's `former_employee_of`. A related company the firm passed on carries its `decision`
    (outcome, date, first reason, sources): say so and cite it. Without one, a `search` for
    "<name> pass" or "<name> memo" finds the reason.
    - **Who knows whom across the firm** ("who here knows people at Acme?", "who is Clara close
-     to?", "who have we gone quiet with?"): one `search` with `view: "network"`, `query` for a
-     name or company, and `member`, `kind`, `strength` or `within_days` as asked. Each person comes
+     to?", "who have we gone quiet with?"): one `lists` with `list: "network"`, `filters.query` for a
+     name or company, and `filters.member`, `kind`, `strength` or `within_days` as asked. Each person comes
      with every member's tie (meetings, emails, the latest, cited) and its strength by a fixed
      rule (a meeting 3, an email 1: strong from 9, medium from 3); say the rule if asked. A tie's
      `not_shared` ids are meetings and emails the user cannot open: they count, but say only who
@@ -280,15 +292,15 @@ A tag can classify a person or company only where its cited evidence is visible.
 ## Backfill: a company the brain knows only from its CRM
 
 When `entity_brief` (or a lookup) gives `coverage` "crm_only", the brain has the
-company's CRM record and nothing else: no notes, meetings, email or documents. Before answering,
-offer in one line: "The brain has only <name>'s <CRM> record. Shall I pull its CRM notes and
-meetings (filed for the firm) and look in your own email and Drive for it (filed private to
-you)?" Do nothing more on it until the user says yes; if they say no, answer from the record.
+company's CRM record and nothing else: no notes, meetings, email or documents. Report that
+coverage and answer from the record. A one-company backfill is available if the user asks: CRM
+notes and meetings are filed for the firm; their own email and Drive items are filed privately.
+Confirm these sources and audiences before importing.
 
-On a yes, for this one company only:
+When the user asks, for this one company only:
 
-1. **CRM notes and meetings**, firm-scoped: follow the `import-from-crm` skill's "One company"
-   section with the record in `crm_record` (its system, ID and page). It shows the
+1. **CRM notes and meetings**, firm-scoped: the `import-from-crm` skill's "One company"
+   section describes this, using `crm_record` (its system, ID and page). It shows the
    counts and asks once more before importing.
 2. **The user's own email and Drive**, if those connectors are connected: search them for the
    company's name and domain (the newest 20 results each). File only items about this company,
@@ -297,14 +309,14 @@ On a yes, for this one company only:
    the message ID as `external_id` and the Message-ID as an `rfc822` ref; a Drive document as
    `kind: "document"` with its text, `system: "gdrive"`, the file ID and its link. Link the
    company by its `id`. Skip anything personal or unrelated; when in doubt, skip.
-3. **Offer to share** the private items in one line ("Filed 4 emails and 1 document, private
-   to you. Share them with the firm?"); on a yes, `share` each with `scope: "firm"`.
+3. **Report the audience.** The items are private to the user. Sharing is available on request;
+   confirm the audience before `share` on each source.
 4. **Answer from the brain**: call `entity_brief` again and answer from it, as usual.
 
 ### When the user asks to rename a person or company
 
 Use `entity_brief(fields: true)` to read the editable Name, permitted evidence
-and revisions. Follow the note skill's rename workflow: confirm the intended
+and revisions. The note skill's Rename section describes this: confirm the intended
 value, effective date, reason and audience, then `capture(field_edit)` with only that typed edit.
 Never write a reserved name fact or automatically retry a stale edit. Ordinary briefing does not
 request the editable catalogue unless needed.

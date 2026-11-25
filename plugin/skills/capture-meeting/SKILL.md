@@ -1,14 +1,14 @@
 ---
 name: capture-meeting
-description: File a meeting's notes, or a Slack thread, into the firm's Alludium Brain word for word, with the source IDs from the notes connector (Granola, Fireflies, Otter, Fathom, Zoom, Teams or Google Meet) or Slack. Use after a call when the user says "file this meeting", "capture my call with …", "save today's meeting notes to the brain", or pastes meeting notes to keep, and when they say "file this Slack thread" or "save the #deal-flow discussion about Acme to the brain". Also use it to offer, never silently, when the user shares or discusses a meeting's notes without asking to file them.
+description: Do not offer to file on your own. File a meeting's notes, or a Slack thread, into the firm's Alludium Brain word for word, with the source IDs from the notes connector (Granola, Fireflies, Otter, Fathom, Zoom, Teams or Google Meet) or Slack. Use after a call when the user says "file this meeting", "capture my call with …", "save today's meeting notes to the brain", or pastes meeting notes and asks to keep them, and when they say "file this Slack thread" or "save the #deal-flow discussion about Acme to the brain".
 ---
 
 # Capture a meeting
 
 You copy one meeting's notes from the user's own notes connector into Alludium Brain with the
 connector's `capture` tool. Alludium Brain links the meeting to the firm's entities and recognises
-copies of it from other tools. Your job is a faithful copy with its source IDs and the figures
-it states.
+copies of it from other tools. Your job is a faithful copy with its source IDs; the server extracts
+figures and roles from new meetings, emails and threads with exact supporting quotes.
 
 ## Rules
 
@@ -21,10 +21,16 @@ it states.
   connector gave it) and `url` (the link to the notes, if the connector gave one). Never invent
   or guess an ID or a link.
 - **One capture per meeting.** Several meetings mean several captures.
-- **Offer, don't file silently.** If the user shared or discussed the notes without asking to
-  file them, offer once in one line ("File these meeting notes in Alludium Brain for you and the
-  colleagues who were there?") and file only after a yes. Offer once per meeting; if they decline, drop it. Never offer for a
-  meeting that came from the brain or is already in it.
+- **Tags belong to the entity described.** Set `tags` on a supported entity, including a person
+  for role/investor classifications, as `vocabulary:Label` with the tag's own label
+  (`sector:Carbon removal`, not its parent's path), only for what the text says about that entity.
+  In a source about several companies, each gets only its own tags. Investors, LPs, advisers and
+  customers do not inherit the tags of companies they back or buy from. The firm itself is not tagged.
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
+  Sharing or discussing notes is not permission to file them.
+  When asked to file, confirm what and who sees it before writing. Recommend the audience from
+  the notes and verified participants, only the user when sensitive or unclear. Search first
+  unless plainly new; do not file a meeting already in the brain again.
 - **Do not repeat the notes** in your messages. They are stored; repeating them costs tokens.
 
 ## Steps
@@ -54,25 +60,26 @@ it states.
    - every attendee as `{"type": "person", "name": "<Name>", "attendee": true,
      "external_refs": [{"system": "email", "external_id": "<email>"}]}`, including colleagues,
      because that is how Alludium Brain knows who at the firm met them. People the notes only
-     mention are not attendees; leave them out.
+     mention are not attendees; leave them out. Use only actual recorded identifiers: email or
+     another connector's person ID in `external_refs`, or an existing Brain person `id` when
+     its primary identity record covers the meeting's audience. Never infer an employer from
+     an older email on that person's record.
    - the company the meeting was with. `search` the external attendees' email domain (unless
      it is webmail such as gmail.com), or the company name if there is no domain, and pass the
      match as `{"type": "organization", "name": "<exact name>", "id": "<org_…>"}`. If nothing
      matches, pass the name with `{"system": "domain", "external_id": "<domain>"}`.
-6. Build `facts` from figures the notes state about the company, and only those: for example
-   ARR, paying customers, design partners, headcount, the round target. Use a key from the list
-   in `capture`'s `facts` description, or one of the firm's custom fields (`configure` with no
-   arguments lists them; check only if a figure fits no listed key). A figure that fits neither
-   can go in under a short snake_case key; it is stored but kept apart, so use a listed key
-   whenever one fits. Each fact: `entity_name` (the company's exact name), `key`, `value`
-   as stated, `as_of` (the date it is true at if the notes say, else the meeting date) and
-   `label: "user_reported"`; `basis: "projected"` for a forecast, plan or target; and
-   `stated_by` (their email) when someone outside the company gave the figure, such as a
-   co-investor. Never compute or round a figure. A person's job goes in `relations` as
-   `works_at` with their `title` as stated (and `valid_from` if the notes date it).
+   Company activity requires a separately supported exact company identifier (for example the
+   actual attendee's email domain). A company name or domain filed in this meeting alone is
+   context, not primary identity authority. Missing or ambiguous authority leaves the meeting
+   saved and inspectable without qualifying company activity or list matching.
+6. Leave `facts` out of a new meeting or email: the server extracts figures and roles from the
+   original. For a separately requested correction, [fact keys](../note/references/fact-keys.md)
+   lists the full catalogue.
+   Keep values as written, including a percentage's sign, with `as_of` when true,
+   `basis: "projected"` for forecasts/plans and `stated_by` for someone else's figure.
 7. Build `follow_ups` from the commitments the notes record, as **Follow-ups** below says.
 8. Call `capture` with `kind: "meeting"`, `title`, `text`, `occurred_at` (the meeting's start,
-   ISO with its offset), `system`, `external_id`, `url`, `entities`, `facts` and `follow_ups`, and
+   ISO with its offset), `system`, `external_id`, `url`, `entities` and `follow_ups`, and
    `refs: [{"system": "ical", "external_id": "<iCal UID>"}]` when you have the event's UID
    (with the event's start as `occurred_at`). A transcript captured separately gets the same
    `refs` and `occurred_at`. The UID identifies a meeting only together with its start: a
@@ -87,18 +94,17 @@ it states.
    `refs: [{"system": "<system>", "external_id": "<the meeting's external_id>"}]`, so they join the
    meeting but stay with the user.
 9. Reply in one or two lines (no source ID): the meeting title, who can see it (the result's
-   scope: the colleagues it names, or private to the user, with an offer to share it with the firm
-   if it is about a company the firm is working on), the entities it was linked to, any facts recorded or skipped, and the follow-ups recorded (each is private to its
+   scope: the colleagues it names, or private to the user), the entities it was linked to,
+   any facts recorded or skipped, and the follow-ups recorded (each is private to its
    owner). If the result says it was already captured,
    say it was already in the brain; if it lists a related source (`same event`, `notes of`,
    `duplicate of`), say the meeting was already in the brain from another tool and is now
    linked to it.
-10. **Offer to ask, never ask by yourself.** When a follow-up you recorded gives a colleague an
+10. **Ask a colleague only on request.** When a follow-up you recorded gives a colleague an
     action (its `owner` is another firm member, not the user), the colleague has it as a private
-    follow-up already. Offer once, in one line, to turn it into a request from the user: "Ask
-    Tomas to send the term sheet by Friday as an Alludium Brain task?" Only on a yes, follow the `tasks`
-    skill's **Ask a colleague** steps (or call `follow_ups` with `ask`), with the meeting as
-    `context`. Never create a request without that yes.
+    follow-up already. If the user asks to turn it into a request, the `tasks` skill's
+    **Ask a colleague** section describes this (`update_list`'s `ask` on the Tasks list), with the meeting as
+    `context`. Confirm before creating the request.
 
 ## Follow-ups
 
@@ -139,6 +145,12 @@ One follow-up per commitment, even when the notes repeat it.
 If there is no notes connector and the user pasted the notes, capture the pasted text with
 `kind: "meeting"` and no source IDs, and say that it has no link back to a notes system.
 
+For a cancelled or declined future calendar booking, use `cancelled: true`, `kind: "meeting"`,
+its calendar system and exact `external_id`; other capture arguments are ignored. A changed
+time or title is captured again under the same ID without `cancelled`, replacing the booking.
+For an email thread, pass every message word for word: the server sets quoted history and
+signatures aside. Cross-tool copies are linked by their source refs, rather than counted twice.
+
 ## A Slack thread
 
 File a chat thread the same way, word for word, with `kind: "thread"`; the rules above apply.
@@ -160,8 +172,8 @@ File a chat thread the same way, word for word, with `kind: "thread"`; the rules
    for direct messages.
 3. `entities`: everyone who wrote in the thread as a person with `attendee: true` and their
    email from their Slack profile when the connector gives it, and the company the thread is
-   about, resolved as in step 5. Add `facts` (step 6) only for figures someone in the thread
-   states, and `follow_ups` as below.
+   about, resolved as in step 5. Leave `facts` out for server extraction and add `follow_ups`
+   only for concrete commitments.
 4. Call `capture` with `kind: "thread"`, `title` (`#channel: ` and the parent message's first
    words), `occurred_at` (the parent message's time), `system: "slack"`, `external_id` (the
    channel ID and the parent message's timestamp, `C0123ABC/1697270000.000100`) and `url` (the

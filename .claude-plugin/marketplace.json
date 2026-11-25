@@ -6,7 +6,7 @@
   "description": "Alludium Brain: the firm's shared memory, used through Claude.",
   "plugins": [
     {
-      "name": "brain",
+      "name": "alludium-brain",
       "source": "./plugin",
       "description": "Skills for feeding and asking the firm's Alludium Brain, plus its remote MCP connector."
     }

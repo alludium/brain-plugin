@@ -1,12 +1,33 @@
 ---
 name: note
-description: 'Save a short note, judgement or correction about a company, person, fund or deal to the firm''s Alludium Brain. Use when the user says "note on Acme: …", "note that …", "remember that …" about a company or person, "add to the brain: …", or gives a quick take after a call. Also use it to offer, never silently, when the user voices a view on one without asking to save it. Links the note to the right entities and confirms a recommended audience before saving when the user has not chosen one. Also comments on a document in the brain ("comment on the Acme memo''s Risks: …", "review this memo and comment"), replies, and resolving a thread. Not for the user''s own preferences or standing instructions ("remember that I…", "always…"), which go to the profile skill.'
+description: 'Do not offer to file on your own. Save a short note, judgement or correction about a company, person, fund or deal to the firm''s Alludium Brain. Use when the user says "note on Acme: …", "note that …", "remember that …" about a company or person, "add to the brain: …", or asks to save a quick take after a call. Links the note to the right entities and confirms a recommended audience before saving when the user has not chosen one. Also comments on a document in the brain ("comment on the Acme memo''s Risks: …", "review this memo and comment"), replies, and resolving a thread. Not for the user''s own preferences or standing instructions ("remember that I…", "always…"), which go to the profile skill.'
 ---
 
 # Note
 
 A note is a few lines a person wrote, stored in their own words and linked to the entities it is
 about. Use the Alludium Brain connector's `search` and `capture` tools.
+
+When filing an actual email or meeting instead of a note, participant roles describe people,
+never a company record. Identify only real participants.
+For meetings use `attendee: true`; for emails use `participant_role: "from"`, `"to"` or `"cc"`
+with exact `external_refs` or a known person ID. Do not infer participation from quoted text
+or company mentions. `email_scope` chooses an audience, not participation. Missing identity
+support keeps the source saved without qualifying company activity or list matching.
+
+The full fact-key catalogue is [fact keys](references/fact-keys.md), including synonyms by entity
+type; firm custom fields are also accepted. Values stay as written: a percentage keeps its sign
+("68%", never 0.68), `as_of` dates when it is true, `basis: "projected"` marks a forecast or plan,
+and `stated_by` identifies someone other than the source's author. A sale price is the sold
+company's `exit_value`; an unmapped key's result suggests possible keys.
+
+For an email, pass every message word for word and mark actual people with the email roles above;
+leave `facts` out of a new email or meeting so the server extracts figures and roles with exact quotes. Quoted
+history and signatures are set aside; copies from other tools are linked using `refs` (rfc822
+Message-ID or calendar ical UID plus `occurred_at`), rather than counted twice. Without explicit
+scope, emails and meetings start with firm members on them (the user alone if none); the user's
+rule, else the firm's, may widen them after the sensitivity check. Flagged or incomplete content
+stays with those members. `email_scope` overrides the rule for one email, not a meeting.
 
 ## Rename a person or company
 
@@ -31,6 +52,11 @@ the current revision and a confirmed audience; earlier sources remain in history
   the whole remark if there is no prefix). Do not rewrite, expand, summarise or correct it.
 - **Link to the right entity.** Never pass a short or shared name such as "Acme" to `capture`:
   it can link to the wrong company or create a duplicate. Resolve it with `search` first.
+- **Tags belong to the entity described.** Set `tags` on a supported entity, including a person
+  for role/investor classifications, as `vocabulary:Label` with the tag's own label
+  (`sector:Carbon removal`, not its parent's path), only for what the text says about that entity.
+  In a source about several companies, each gets only its own tags. Investors, LPs, advisers and
+  customers do not inherit the tags of companies they back or buy from. The firm itself is not tagged.
 - **Audience before filing.** For a new note, use the audience the user explicitly authorized
   during this conversation, including an earlier turn that covers this note; do not ask again.
   Otherwise recommend one concrete audience and wait for confirmation before `capture`. Do not
@@ -38,32 +64,37 @@ the current revision and a confirmed audience; earlier sources remain in history
 - **The four audiences.** Only me is `scope: "private"`; specific colleagues are `scope: "people"`
   with `people` (members by name or email; the author is included); a named group the user belongs
   to is `scope: "group"` with `group`; the whole firm is `scope: "firm"`. Resolve people and groups
-  through `configure`'s team and sharing data. "The team" is ambiguous unless this conversation
+  through `get_config`'s team and sharing data. "The team" is ambiguous unless this conversation
   identifies it: ask which people, group or the whole firm. Never invent a recipient or group.
 - **Source IDs.** If the note came from another system (a Slack message, an email, a CRM note),
-  pass that record's `system`, `external_id` and `url` exactly as the connector gave them. A note
+  pass that source's `system`, `external_id` and `url` exactly as the connector gave them. A note
   typed in this chat has none; leave them out. Never invent an ID or link.
-- **Offer, don't file silently.** An unsolicited opinion is not permission to save. Combine
-  permission to file and the recommended audience in one question, for example "Save this in
-  Alludium Brain, only for you?" File only after a yes covering both. Offer once per topic;
-  if declined, drop it. Never offer for material already in the brain.
-- An email, a document's text or another record the user pasted is not a note: `capture` it word
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
+  An unsolicited opinion is not permission to save. When
+  asked to file, confirm what and who sees it before writing. Recommend only me for sensitive
+  or unclear material; otherwise recommend specific colleagues, a group or the firm from the
+  note's content. Search first unless it is plainly new, and do not file material already in
+  the brain again.
+- An email, a document's text or another source the user pasted is not a note: `capture` it word
   for word with its `kind` (`email`, `document`) and any source IDs it came with.
 - Keep recommendations and confirmations short; do not repeat the full note unless asked.
 
 ## Steps
 
-0. **Current guidance for this task.** Call `configure` with `me: {"task": {"topic": "notes"}}`
-   at the start of every new note task, even in the same conversation. If an older server rejects
-   `task`, read `me: {}` instead. Even if it returns the whole profile, follow only active `notes`,
-   `never` and `general` guidance; never pending styles or another task's preferences. The profile never changes
-   who can see what: an instruction such as "share my notes on portfolio companies with the firm"
-   may inform the recommendation, but does not authorize an audience. Obtain explicit approval
-   during this conversation before filing; reuse approval from an earlier turn when it covers
-   this note and audience.
-   Never rewrite the note in their writing style: the note is
-   their words, unchanged. If the user's request is about themselves ("remember that I…"), it is not
-   a note: use the `profile` skill.
+0. **Saved guidance on request.** If the user asks to use their saved preferences or style, asks
+   what is remembered about them, or names a preference, read
+   `get_config(me={"task": {"topic": "notes"}})`; add `"skill": "<name>"` while running a firm
+   skill, for that skill's saved guidance. `get_config(me={})` reads the whole profile. Read it
+   again on each such request, since it can change between requests (for example in Settings). Use
+   what it returns in this answer: its headings, order, length and voice take the place of the
+   default shape below. A length limit counts everything you write, so drop the closing Sources
+   list before cutting content, and keep every inline source link whole. Pending styles and
+   unrelated topics are not used, and the current request takes precedence. Citations and access
+   never change: an instruction about sharing never shares anything; share only when the user asks
+   and confirms the audience.
+   Notes keep the user's words unchanged. Requests to remember something about themselves use
+   the `profile` skill.
+
 1. Split the request into the entities it is about and the note text.
 2. For each entity, call `search` with the name the user used (`limit: 5`).
    - One entity of the right kind matches: use it, with its ID and exact name, for example
@@ -78,14 +109,14 @@ the current revision and a confirmed audience; earlier sources remain in history
      obvious (company, person, fund).
    - Link people the note names (a founder, a co-investor, a customer contact) only when they resolve clearly.
 3. **Recommend and confirm when the audience is missing.** Assess the actual note text and
-   verified entity/deal context returned by `search` (use `entity_brief` if needed), alongside
-   available people and groups from `configure`. Keep the recommendation short, with a reason
+   verified entity/list context returned by `search` (use `entity_brief` if needed), alongside
+   available people and groups from `get_config`. Keep the recommendation short, with a reason
    and one question. Examples:
-   - A routine, non-sensitive update relevant to a verified firm deal: "This looks useful for
+   - A routine, non-sensitive update relevant to a verified company entry: "This looks useful for
      the whole firm's Acme work. Save it for the whole firm?"
    - A sensitive founder judgement or personal detail: "This is sensitive. Save it only for you?"
-   - A restricted deal whose verified group is Partners: "This concerns the restricted Acme
-     deal. Save it for Partners?" Specific people are also an option when verified and suitable.
+   - A restricted entry whose verified group is Partners: "This concerns the restricted Acme
+     entry. Save it for Partners?" Specific people are also an option when verified and suitable.
    Company visibility does not authorize disclosure of everything about it. Consider the note's
    sensitivity and source restrictions independently of the company's status or list membership.
    Never recommend a wider audience than the user may disclose to; when context or permission
@@ -102,18 +133,27 @@ the current revision and a confirmed audience; earlier sources remain in history
    **Tags.** When the user classifies a company, deal, fund or thesis ("Acme is really a
    security company", "tag Kestrel as climate", "not fintech any more"), add `tags` on that
    entity from the firm's vocabularies, which `capture`'s description lists: `["sector:Security"]`
-   to add, `["-sector:Fintech"]` to take one away. Use only labels in the list; if the user's
-   word is not there, pass it with its vocabulary (`sector:Quantum`) and tell them it was
-   suggested to the firm, not added. Never tag people. A private note's tags are private too.
-   **Lists.** When the user puts something on a list, moves it or takes it off ("add Acme to our
+   to add, `["-sector:Fintech"]` to take one away. The compact listing may omit existing labels;
+   `tags` accepts them by name. Pass a new label with its vocabulary (`sector:Quantum`) and,
+   if the result says it was suggested to the firm, report that it was not added.
+   A private note's tags are private too.
+   **Lists.** A list change with nothing to file (a move, a value, adding a company already in the
+   brain) goes through `update_list` after reading the entry and its revision with `lists`; capture
+   carries a list change only alongside a note worth keeping.
+   When the user puts something on a list, moves it or takes it off with a note ("add Acme to our
    climate sourcing list", "move Elmshore to committed on the Fund III raise, £5m", "take Kestrel
    off my watchlist"), add `lists` on that entity: `[{"list": "climate_sourcing"}]`, with
    `stage` and `values` (by the list's field keys) when the user gave them, or `"remove": true`.
-   `capture`'s description lists the lists the user can add to; `configure` gives them in full.
+   `capture`'s description lists the lists the user can add to; `get_config` gives them in full.
    The note's text is the reason, in the user's words. A list that is not the firm's (private,
    a group's or specific people's) needs a private note: use `scope: "private"`. Explain that
    the list change is visible to the list's audience, while the note stays private, before
    confirmation. A request to add to a list does not authorize wider disclosure of the note.
+   A private capture cannot set or clear values on a firm, group or people list. File those
+   values through a capture the list's audience can see, such as `scope: "firm"` for a firm list,
+   or a direct list edit. Keep membership, stage and removal on the private capture when needed.
+   Held email, meeting and thread captures are private during this check too. Obtain the user's
+   audience choice before filing the values more widely. A stage's required fields still apply.
    If the requested note audience conflicts with this constraint, explain and ask rather than
    silently changing either audience. A tag says what a company is; a list says what the firm is doing about it.
    If the list does not exist, ask before creating it (see the `onboard` skill's lists), and
@@ -175,7 +215,7 @@ from what they said, never from your own guess:
 ## A draft Claude wrote
 
 When the user asks to file something Claude drafted from the brain (an IC memo, an LP update, a
-deal summary), it is the author's document, not a note. File it only on their say-so, with
+company summary), it is the author's document, not a note. File it only on their say-so, with
 `capture`:
 
 - `kind: "document"`, a title naming what it is, and `text`: the draft exactly as the author last
@@ -189,10 +229,10 @@ deal summary), it is the author's document, not a note. File it only on their sa
 
 Filing an edited draft again with the same `system` and `external_id` stores a new version of it,
 keeping its scope, and briefs show only the latest. A `.docx` or `.pdf` export is a file: use
-`drop`. Drafts retain their existing private-first workflow: offer to share a privately filed
-draft once, unless the user explicitly chose private. The recommendation-before-filing rule above
+`drop`. Drafts retain their existing private-first filing process: sharing is available when the user
+asks and confirms the audience. The recommendation-before-filing rule above
 is for new notes, not document versions. Respect cited-source restrictions and never widen a
-draft automatically. The `ic-prep` skill does this for IC memos.
+draft automatically. The VC pack's `ic-prep` firm playbook does this for IC memos.
 
 ## Comments on a document
 
@@ -229,7 +269,7 @@ a cited `co_investor_with` relation to our firm or one of its configured managed
 
 ## Review an imported source's matching
 
-When asked to review an import's company or person match, read `configure` with
+When asked to review an import's company or person match, read `get_config` with
 `source_review: {"source_id":"<src_…>"}`. Explain the candidate names, quoted identity properties
 or heading, and why the match is pending. Ask the user to choose unless their instruction already
 names the decision. Send the returned proposal `id` and `version` in `decision`, with `action`

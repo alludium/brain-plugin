@@ -74,14 +74,15 @@ status mapping.
 
 If Affinity says the user's seat lacks a permission (for example list export), say so and stop.
 - **Private notes.** A note has `is_private` (or its notes tool shows it as private to its
-  creator); follow the skill's rule for private notes. Check the field name in the first note
+  creator); private notes are handled as the import-from-crm skill's private-notes rule describes.
+  Check the field name in the first note
   returned, and if the connector shows no such field, say so in the dry run.
 
 ## What to expect in a firm's Affinity
 
 - **People with two records** under different emails, and colleagues marked external. Capture
   each record as it is and list them as possible duplicates or possible firm members.
-- **Two firm email domains.** A firm that changed domain has members on both; `configure` may
+- **Two firm email domains.** A firm that changed domain has members on both; `get_config(full=["members"])` may
   hold only the current one. Ask before treating the old domain's people as external.
 - **A renamed company** under its old and new names with two domains. List it as a possible
   duplicate; do not merge.

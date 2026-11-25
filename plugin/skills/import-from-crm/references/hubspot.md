@@ -27,9 +27,9 @@ object type, so the prefix matters.
   the page of the record they were fetched for.
 - Firm members: HubSpot users, from `search_owners` (names and emails), with the skill's
   email-domain rule.
-- Before reading associations (a deal's company, a record's notes, meetings and contacts),
-  call `tool_guidance` once and follow what it says; HubSpot asks for this and documents no
-  separate association tool. If associations cannot be read, stop and say so.
+- HubSpot's connector documents its own setup in `tool_guidance`; read it once before the
+  first call. It documents no separate association tool for a deal's company or a record's
+  notes, meetings and contacts. If associations cannot be read, stop and say so.
 
 ## Choosing the records
 
@@ -70,8 +70,9 @@ back, count IDs only and stop at 50 ("50+").
 - People: the meetings' associated contacts, with `firstname`, `lastname`, `email` and their
   contact ID.
 - Calls (object `0-48`), emails and tasks are not imported by this skill.
-- **Private notes.** A note an owner restricted to themselves (or to a team) is private; follow
-  the skill's rule for private notes. If the connector shows no visibility field, say so in the
+- **Private notes.** A note an owner restricted to themselves (or to a team) is private;
+  private notes are handled as the import-from-crm skill's private-notes rule describes.
+  If the connector shows no visibility field, say so in the
   dry run.
 
 ## Limits

@@ -1,14 +1,14 @@
 # Connect Alludium Brain
 
-The default setup is the remote MCP connection at https://app.alludium.ai/mcp with OAuth. Brain supplies core
-operating skills and the firm's own skills through `configure(skill="<name>")`, including
-reference files. No separate plugin or skills installation is needed. Reuse an existing working
+The default setup is the remote MCP connection at https://app.alludium.ai/mcp with OAuth. The plugin bundles core
+operating skills and their reference files. MCP-only clients can read the same core reference and
+the firm's playbooks from Brain without a separate skills installation. Reuse an existing working
 connection to this address, including a plugin connection; do not add duplicates or silently
 change environments.
 
 ## Claude Web, Desktop and Cowork
 
-Customize → Connectors → Add custom connector: name Alludium Brain, URL https://app.alludium.ai/mcp, detected
+Customize → Connectors → Add custom connector: name Alludium, URL https://app.alludium.ai/mcp, detected
 OAuth settings, Connect. On Team or Enterprise an Owner or authorized administrator first adds
 it under Organization settings → Connectors → Add → Custom → Web. Every member signs in with
 their own account. Remote connectors connect from Anthropic's cloud, including in Desktop:
@@ -45,10 +45,11 @@ DM/test server restricted to the user; channel readers can still see replies.
 ## Verify before onboarding
 
 Let the user sign in; never claim success from a download or a sign-in page alone. Start a fresh
-session if tools are missing. Read `configure(account={})` and verify person, workspace and the
-intended endpoint. Keep the returned workspace_context on subsequent calls. Read `configure`
-to discover skills, load `configure(skill="core:onboard")`, then `configure(onboarding=true)` and
-follow the live state and permissions. Do not file, import or share during a connection check.
+session if tools are missing. Read `get_config(account={})` and verify person, workspace and the
+intended endpoint. Keep the returned workspace_context on subsequent calls. `skills()` lists firm
+playbooks; the connector lists its reference names. Connection readiness is available with
+`get_config(full=["connections"])`; use the onboard skill for onboarding.
+`get_config(onboarding=true)` reports the live state and permissions. Do not file, import or share during a connection check.
 
 Other services such as calendar, mail and meeting tools need their own connections. The Brain CLI
 for bulk/scripted imports also has separate installation and sign-in: https://app.alludium.ai/help/feed/cli.md.

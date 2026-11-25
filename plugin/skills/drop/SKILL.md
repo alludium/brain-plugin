@@ -1,6 +1,6 @@
 ---
 name: drop
-description: Upload files (pitch decks, data-room documents, memos, spreadsheets) to the firm's Alludium Brain without reading them. Use when the user attaches or points to files and says to drop, file, add or upload them to the brain, for example "drop this deck into the brain" or "file the Acme data room". Also uploads the firm's Word reference document (reference.docx) that styles Word exports. Also use it to offer, never silently, when the user shares a deck or document without asking to file it.
+description: Do not offer to file on your own. Upload files (pitch decks, data-room documents, memos, spreadsheets) to the firm's Alludium Brain without reading them. Use when the user attaches or points to files and says to drop, file, add or upload them to the brain, for example "drop this deck into the brain" or "file the Acme data room". Also uploads the firm's Word reference document (reference.docx) that styles Word exports.
 ---
 
 For a user choosing a local file in chat, call `request_upload(interactive=true)` first. If the
@@ -22,15 +22,21 @@ token. If sign-in changed, open a fresh card so the user can see the current fir
 The files go straight from this machine or sandbox to Alludium Brain storage through upload URLs.
 Alludium Brain extracts and indexes them afterwards, so you never need their content.
 
+Never paste file contents into the conversation. After `request_upload`, the helper PUTs bytes to
+each exact `upload_url` with every `upload_headers` value, then `job_status` reports processing.
+For a separate note the user supplied alongside a file, the full catalogue is
+[fact keys](../note/references/fact-keys.md). Do not read the file to populate facts.
+
 ## Rules
 
 - **Do not read the files.** Do not open, view, preview, `cat`, extract text from or summarise
   them, and do not use a file-reading tool on them. Work only with the script's output: names,
   types, sizes and hashes.
-- **Offer, don't file silently.** If the user shared a file without asking to file it, offer
-  once in one line ("Drop this deck into Alludium Brain, private to you?") and upload only after a
-  yes. Offer once per file; if they decline, drop it. Never offer for a file that came from the
-  brain or that `request_upload` says the brain already has.
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
+  Sharing a file is not permission to upload it. When asked
+  to file, confirm the files and who sees them before writing. Recommend an audience from the
+  file context, only the user when sensitive or unclear. Check for an existing source unless
+  plainly new; do not upload a file the brain already has again unless it is a requested revision.
 - Upload only what the user asked for. If it is unclear which files they mean, list them and ask.
 - **Source IDs.** If a file came from another system (a Gmail attachment, a Drive or SharePoint
   file), pass that system's `system`, `external_id` and `url` to `request_upload`: `gdrive` for a
@@ -71,6 +77,9 @@ host with Python or the Brain CLI. Do not silently discard that context to make 
    python3 "${CLAUDE_SKILL_DIR}/scripts/upload.py" --prepare <file or directory> ...
    ```
 
+   JSON evidence files must be valid UTF-8 JSON; their saved text and original bytes are preserved.
+   For an interactive HTML report, upload its machine-readable evidence JSON as well: script-created
+   report content may not appear in extracted text. HTML previews disable uploaded scripts; native disclosures and trusted report links remain available.
    Still PNG, JPEG and WebP images are supported (up to 20 megapixels); animated images are not.
    Tell the user about any `SKIP` lines (unsupported types such as zip files or legacy Office files).
 3. Call the Alludium Brain connector's `request_upload` once, with `files`: one entry per file,
@@ -78,20 +87,27 @@ host with Python or the Brain CLI. Do not silently discard that context to make 
    call). Add `entities` to an entry if the user said who that file is about. Resolve all the
    names first in one `search` call with `query: ""` and `queries` (one `{"name": …}` row per
    company), then pass `{"type": "organization", "name": "<exact name>", "id": "<org_…>"}`.
+   These upload entities describe the file's subjects. Do not add email participant roles or
+   invent attendees to make an upload qualify as an email or meeting; actual email/meeting
+   participant assertions belong on the corresponding `capture` call with recorded identifiers.
    Add `doc_type` to an entry when the user said what the file is ("Acme's board pack" →
    `board_pack`, "the financial model" → `financials`; at a venture firm, "our LPA" → `lpa`,
    "the IC charter" → `investment_process`, "Acme's term sheet" → `term_sheet`), and `hints` with
    the folder path when the files come from a folder. Otherwise the brain works out the type. The
    types come from the firm's packs: if a type is refused, the error lists the firm's types; pick
    the one that fits, or leave `doc_type` out.
+   For engineering validation artifacts (test logs, browser captures, reviewer receipts), explicitly
+   use `doc_type: "validation_report"`. This preserves searchable originals without automatic
+   company facts or name links. Do not use it for company diligence, market research or IC evidence.
+   If the deployed server refuses this type, report the compatibility gap; do not silently omit it.
+   Relabelling an existing report retains earlier facts and links: disclose the returned warning.
    When the user says a file is a new version of one already in the brain ("the revised Acme
    memo", "v3 of the LP letter"), find the earlier one (`search`), confirm it in one line, and add
    `revision_of: "<src_…>"` to that entry: the earlier version's comments follow to the new one.
    A Word file's own comments (and replies, and done) come in as comments on it, under their Word
    authors' names; say so in your report when the user mentions them.
-   Add `scope: "private"` (for the whole call) if the user asked, or if you offered the drop
-   yourself; then offer to share the files in your report (`share` with each source ID and the
-   scope the user chooses). When the user names who should see them, pass `scope: "people"` with
+   Add `scope: "private"` (for the whole call) if the user asked. Sharing is available on request
+   (`share` with each source ID and the confirmed scope). When the user names who should see them, pass `scope: "people"` with
    `people`, or `scope: "group"` with `group`. Without
    a scope, fund documents (LPA, side letter, subscription booklet, administrator's statement)
    stay private to the user, and every file is private until the brain has read what it is; tell
@@ -168,11 +184,11 @@ This sandbox cannot reach Alludium Brain's storage, so the files never left. Off
    not preserve original dates, task-outcome links, external-system provenance or reference-document settings;
    do not substitute it for those operations. Never describe the file as uploaded until the
    browser confirms receipt, or as indexed until processing finishes.
-2. **Email them in.** Call `configure` with no arguments. If it gives an email-in address, tell
+2. **Email them in.** Call `get_config(full=["email_in"])`. If `email_in.address` is set, tell
    the user they can send or forward the files as attachments from their own firm address to
-   it (to file them under a deal, the `+<deal-name>` form it shows). Say that anything sent
+   it (to file them under a company, the `+<deal-name>` form it shows). Say that anything sent
    there is shared with the whole firm, so it is not a way to file something privately. If
-   `configure` gives no address, say the firm has none set up yet and go to 3. Skip this option
+   `get_config` gives no address, say the firm has none set up yet and go to 3. Skip this option
    for imports carrying original dates or external-system provenance: email-in cannot preserve
    that metadata. Resolve the transfer restriction and retry the original upload instead.
 3. **Allow the upload host, where supported.** On Team/Enterprise an org owner can allow the host from the `EGRESS FAIL` or `FAIL`

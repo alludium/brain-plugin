@@ -69,7 +69,10 @@ section it supports, and before the `configure` call that cites it:
   emails only once confirmed), and the organisations it lists (with their domain in
   `external_refs`, and a `status` from a `status:…` Setup section only for those the partner
   confirmed). A section that fills `funds` makes funds Fund entities through `configure`; do not
-  capture them as organisations. Never the firm itself as an organization.
+  capture them as organisations. Do not capture the firm itself as an organization through this
+  onboarding research route. The separate staff Admin bootstrap supports the owning company from
+  its confirmed actual name and website; it files the scoped identity and uses shared enrichment
+  without a workspace membership. It does not turn the workspace display label into a company.
 - No `facts`: the configuration holds what the Setup sections fill; the server extracts figures
   from the text where it needs them.
 

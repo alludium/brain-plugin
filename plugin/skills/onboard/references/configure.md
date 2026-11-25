@@ -1,18 +1,26 @@
 # How `configure` works
 
+Permissions, limits, templates/routines, list catalogues and mail filing: `references/sections.md`.
+
 - People and Companies are seeded types using `general` behaviour, holding `person` and
   `organization` respectively. Read `list_types: {}` for their visible IDs. Every workspace has
-  core lists keyed `core:people` and `core:companies`, readable through `search(list=…)` and
-  `search(view="lists")`. They query existing visible entities; a list never widens source access.
+  core lists keyed `core:people` and `core:companies`, readable through `lists(list=…)` and
+  `lists()`. They query existing visible entities; a list never widens source access.
   Additional lists keep independent contexts. Removal keeps the entity and its evidence. Core lists
   cannot be archived or narrowed. Use exact IDs/keys when names coincide.
+
+- Read the member’s current sidebar choices with `get_config(list_navigation={})`. To show or hide
+  one list at their request, pass `list_navigation: {choice: {list_id, enabled}}` on its own. Use an
+  ID from the readback. To set a default for all visible lists of one type, use
+  `list_navigation: {choice: {list_type_id, enabled}}`. An individual list choice wins over its
+  type default. Both choices change only their own sidebar for this workspace and leave access intact.
 
 - Firm admins can pause or resume an installed pack with `pack_state: {key: "vc", enabled: false}`.
   Read/describe `pack_state` first, then pass it alone with that `config_version`. The last enabled
   pack needs Alludium support to pause. Resume with `enabled: true`; work and settings are kept.
 
 - Only a firm admin can deliberately restore deleted pack report templates, criteria or classification
-  vocabularies. Describe `restore_defaults`, read a fresh `configure`, then pass `restore_defaults`
+  vocabularies. Describe `restore_defaults`, read a fresh `get_config`, then pass `restore_defaults`
   alone with `config_version`, naming stable origins such as `vc/templates/lp_update`,
   `vc/criteria/screening` or `vc/vocabularies/investor_type`. This restores the current default,
   records who/when/client and keeps every other definition. Repeat calls keep an existing copy.
@@ -30,27 +38,77 @@
   visible types; `create`, `duplicate` (`type`, `name`, `scope`), `preview` (`type` plus the whole new
   `stages`, `fields`, `name` or `description`) and `edit` (the same, with the preview's
   `expected_revision` = `revision`, `impact_token` and a `stage_map` for each occupied removed stage).
+  To change a field's kind or remove choices in use, include `value_map: {field_key:
+  [{from: stored_value, to: replacement}]}` in preview and the same mapping in edit. `to: null` clears.
+  Map every incompatible value (`incompatible_kind`); removed choices can stay unchanged when unmapped.
+  Preview's `mapped` counts replacements; `incompatible` and `choices` show only values left unmapped.
+  Sources match exact JSON types. Invalid replacements/keys or entity mappings refuse `invalid`;
+  clearing a required value refuses `requirements_unmet`, writing nothing. Hidden affected values still
+  refuse `hidden_impact`, even if mapped. Entity conversions and pipeline stage edits remain refused.
   Always preview first, tell the user what each list would lose, and edit only after their yes. A
-  stale or changed preview (`stale_revision`, `impact_changed`) means preview again.
+  stale or changed preview (`stale_revision`, `impact_changed`) means preview again. After confirmation,
+  send `list_types: {archive: "lty_…"}` alone to archive an unused standalone type the caller may edit.
+  Any list using it prevents archiving.
+- For "create a task for the owner when an account goes at risk", configure the **list type**:
+  `stage_actions: {at_risk: [{key: "owner_follow_up", kind: "create_task", to: {field: "owner"},
+  action: "Review account risk", due_in_days: 2}]}`. `owner` must be a `member` field.
+  Other `to` forms are `"mover"`, `"admins"` and `{group: "Portfolio"}` (a managed group).
+  `skill` may name an available approved skill or `core:<name>`. `on_outcome` uses outcome keys
+  `advance`, `pass`, `lose`, `hold`, `win`.
+  Other kinds: `{key: "lookup", kind: "request_enrichment"}` (admin-only, one per stage;
+  firm-visible companies/people only), or `{key: "segment", kind: "apply_tag", vocabulary: "sector",
+  tag: "climate"}` using existing vocabulary/tag keys. Tags cite a note in the list's audience.
+  Omitted maps and keys keep their bindings; each supplied key replaces its list, and `[]` clears it.
+  Use the same preview and confirmation flow.
+  Bindings belong to general or pipeline types, including the default pipeline's type, never to
+  `lists.stages` or `process`. Actions-only edits leave list entries and history unchanged.
+  Stage actions default off; `not_enabled` means an operator must enable them for the workspace.
+  Removing or clearing bindings remains allowed while off; adding or changing one requires the switch.
+  Reads still show `actions.enabled` and stored bindings with `available`, `unavailable` or
+  `needs_rebind` state. General-list stage entries run actions asynchronously when enabled.
+  Existing entries are unaffected.
+  Fundraise and leads support comes in a later slice. A group target must fit the type and every
+  list using it; admins targets require firm scope. Never copy masked `"a group"` back as a name.
+- General/set-stage and firm-created type stages accept optional `meaning`: `open`, `won`, `lost`,
+  `declined` or `on_hold`, e.g. `{key: "closed", name: "Closed won", meaning: "won"}`. Never infer it
+  from a name. It is informational and triggers nothing. Omit it on an edit to keep the value for that
+  stage key; explicit `null` clears it. A meaning-only type edit still uses preview, revision and impact
+  token. Pipeline, leads, fundraise and watch stages refuse it and keep their existing kinds. Duplicates,
+  forks, firm exports and pack defaults carry the declared value.
+- A field's `kind` is text, number, date, choice, member (a colleague at the firm), url or entity. An
+  entity field links existing people or companies to an entry, such as an event's "Responded" people:
+  `{label, kind: "entity", multiple: true, entity_types: ["person"]}` (leave out `entity_types` for any
+  type, `multiple` for one link). `capture` sets it with IDs or names (`{"add": [...]}` or
+  `{"remove": [...]}` to change some); it never creates a person, and each member sees only the people
+  they may see. A field that has held links can't change kind, narrow or be removed.
+  Record types don't take entity fields yet.
 - For records, `lists: [{name, list_type: "decision", scope}]` makes a Decisions list. A firm's
   own record type uses its visible `lty_…` ID or `x.…` key instead. Leave out `item_type`, stages
   and fields; the records type supplies them. These create a new records list, never an entity list.
-- The connector lists each section by name and one line only. `describe` (alone) with the
+- The connector lists each section by name and one line only. `get_config` with `describe` (alone) and the
   sections you are about to write, e.g. `{"describe": ["fit", "funds", "members"]}`, returns each
   one's fields, allowed values, examples and rules, who may change it and whether you can, and
   its current value with `config_version`. Call it once before the first write of those sections
   in a conversation, and again for a section a refusal names: a refused update lists each wrong
   value (`process.stages[1].kind: …`) and changes nothing.
-- A read (no arguments) gives the whole configuration with its `config_version`, and the latest
-  changes, skill versions, lessons and suggested tags with their totals; `full` (e.g.
-  `["history"]`) gives one of them in full. It leaves out the theme's logo (`logo_bytes` says it
-  is there; `full: ["logo"]` reads it).
+  `Who:` "not you" means ask the person it names, never try. Never drop a section to get past a refusal.
+- `get_config()` gives a short section index with `config_version`. `get_config(full=["process"])`
+  reads named sections within a fixed budget; combine section names when needed. `full=["sharing"]` returns
+  available people and groups; `full=["admission"]` returns current pack availability and words.
+- Targeted reads include `full=["proposals"]` for document/default proposals, `["connections"]`
+  for connection readiness, `["enrichment"]` for settings and recent lookups, `["email_in"]` for
+  the email-in address, `["members"]` for roster/invitation/sign-in state, `["process"]` for stages
+  and, while no stages are set, templates, and `["learning"]` for runs and lessons. Suggested
+  tags are included with `["tag_vocabularies"]`. Skill names/text use `skills`, not a settings read.
+  These reads carry `config_version`; `read_limits` explicitly identifies omitted data. Never
+  replace an incomplete section or accept a proposal whose value was omitted. Inspect its source
+  or viewer before deciding. Theme reads leave the server's logo stored, with its size metadata.
 - An update returns only what it changed: those sections as they now are, under `config`, and the
-  new `config_version`. Read again (no arguments) when you need the rest. Pass the
+  new `config_version`. Request the needed full sections when you need the rest. Pass the
   `config_version` you read with an update: if someone changed a section you are replacing since
   you read it, `configure` refuses and changes nothing, so read again, apply the user's change to
   what is there now and save that.
-- With no arguments it returns the current configuration, and `proposals`: configuration the
+- With `full=["proposals"]`, `get_config` returns bounded `proposals`: configuration the
   brain proposed from the firm's own documents, waiting for a decision. Each has an `id`, a
   `section` (`process`, `thesis` or `funds`), the proposed `value`, the `quotes` it rests on, and
   what is `configured` now; a thesis proposal also has `adds`, what accepting it adds. Nothing in
@@ -64,16 +122,23 @@
   Accepting, editing and dismissing need visibility of the document and the same rights as the
   direct edit. Any member can decide a thesis proposal; gated changes need the same admin or
   permission as the direct edit. Alludium's newer defaults also need `approve_policy`. A refusal
-  names who to ask; leave the proposal pending for them.
+  names who to ask; leave the proposal pending for them. A `value.kind: migration` proposal is for
+  a retired upstream default: show its retirement, replacement and exact named references. Decide
+  one alone, with accept or dismiss; skill migrations need `approve_skills`, others `approve_policy`.
+  Never rewrite the installed definition, prose or historical data. Dismiss suppresses this retirement.
+  `config.retired_defaults` lists notices; retirement alone does not stop an installed workflow.
 - `funds` is the firm's funds (name, vintage, size, `currency`, `cheque`, strategy); it replaces
   the list, and each fund becomes a Fund in the brain. Always give each fund's currency (an ISO
   code such as GBP); nothing defaults to dollars. `cheque` is the fund's own first cheque,
-  `{"min": 500000, "max": 1000000}`, in the fund's currency.
+  `{"min": 500000, "max": 1000000}`, in the fund's currency. `mandate` is what the fund may invest
+  in, from its LPA or the partners' words: `{"statement", "stages", "sectors", "regions", "since"}`
+  (`since` is the date it took effect). Changing a fund's mandate sends the firm's learning-run
+  insights back for review; say so before saving it.
 - Each section you pass (`fit`, `process`, `funds`, `custom_fields`, `members`,
-  `memo_headings`, `house_style`) **replaces** the stored one. To add one criterion or one
+  `memo_headings`, `house_style`, `templates`, `routines`) **replaces** the stored one. To add one criterion or one
   person, pass the whole thesis or the whole team. Never pass a section that is not changing.
-- The thesis is the `fit` section (the firm's fit profile, which VC Brain shows as its thesis;
-  `thesis` is its older name and still works, and reads return both). It is an object:
+- The fit profile is the `fit` section (shown to a venture firm as its thesis; `thesis` is its
+  older name and still works, and reads return both). It is an object:
   `statement` (one sentence), `stages` (the funding stages the firm invests
   at, such as Seed and Series A, not its deal stages), `in_scope` and `out_of_scope` (sectors and
   themes), `regions`, `cheque` (`{"min": 500000, "max": 3000000, "currency": "EUR"}`, only when
@@ -83,7 +148,10 @@
   what the partner did not give. Put criteria inside `fit`; the separate `criteria` argument
   is only for older plugins. Alludium Brain checks companies against each part (`entity_brief` with
   `fit_check`), so keep each part short and specific.
-- `members` is the whole team. `configure` refuses a list that leaves out a current member
+- `members` is the whole team: name, email, role, `focus_areas`, `responsibilities` (what each
+  person owns at the firm, in the partner's words: "IC prep", "LP reporting"). Who approves the
+  firm's own skills is the `approve_skills` permission, not a member field. Focus and
+  responsibilities show on each person's page. `configure` refuses a list that leaves out a current member
   and names who would be dropped. To drop someone, name them (name or email) in `remove`, only
   after the partner has said to. `remove` on its own drops those people and keeps the rest of
   the team as stored. A dropped member loses the firm-member role; the person stays.
@@ -93,10 +161,10 @@
   the same; only someone who never signed in is dropped outright. `reactivate` lets them back in.
   Both need a firm admin, and nobody can deactivate themselves.
 - **Firm admins.** Removing members, `groups`, `permissions`, `email_scope`, `meeting_scope`,
-  `connectors` and `origination`'s sharing and caps
-  change who sees or approves what, so once the
+  `connectors` and `origination`'s sharing, caps, models and scoring rubric
+  change who sees, approves or pays for what, so once the
   firm has a firm admin (the admin role in its WorkOS organization), only admins can
-  change them; `configure` names the admins and says whether the
+  change them; `get_config(onboarding=true)` names the admins and says whether the
   caller is one, and `describe` says for each section whether you can (`Who:`). If a non-admin
   asks, say who can do it rather than trying. While the firm has
   none, anyone can, and onboarding asks to have one made. Everything else stays open to every
@@ -105,7 +173,7 @@
   whole firm ("Partners", "LP & finance", "Fund II deal team"). Each entry is a `name`, its
   `members` (emails or full names; they replace the group's members) and an optional
   `rename_to`; only the groups named change. `remove_groups` deletes empty ones. Firm admins
-  only. When `configure` lists `group_suggestions` (from the team's titles), offer them once
+  only. When `get_config(full=["members"])` lists `group_suggestions` (from the team's titles), offer them once
   ("Make a Partners group of Alice and Bob, so partner-only notes can be shared with just
   them?"); never create a group nobody asked for, and a title is never a reason to add someone.
 - `process` is the deal process. `{"template": "seed_to_series_a"}` alone sets up a template's
@@ -123,13 +191,13 @@
   supports once it is gone for good; `keep` keeps it, marked as removed from the drive. Change it
   only when a partner asks, and say which they chose.
 - `packs` is the kinds of work the brain records for the firm, primary first, set by Alludium
-  when it created the organisation. `configure` shows them and cannot change them: if someone
+  when it created the organisation. `get_config(full=["admission"])` shows them and `configure` cannot change them: if someone
   says the brain has them wrong, or wants another pack, tell them to ask Alludium. Custom fields,
   funds and tag vocabularies may name only the firm's entity types; `configure` refuses others
   and says which types the firm has.
 - `memo_headings` is the firm's IC memo outline, in order: each item a `heading` and an optional
   one-line `guidance` on what goes under it (a plain string is a heading with no guidance).
-  The `ic-prep` skill drafts under these; `[]` goes back to its default headings.
+  The VC pack's `ic-prep` firm playbook drafts under these; `[]` goes back to its default headings.
   `house_style` is a short note on how the firm writes memos (spelling, units, length, tone);
   `""` clears it. Both are a list and a note, not a template: no formatting, fields or logic.
 - `extraction_guidance` is a short paragraph (600 characters at most), in the firm's words, on
@@ -197,12 +265,12 @@ this quarter". People are not tagged (a firm member's areas are their focus area
   Build the lists from the partner's words and their thesis. Do not add sectors they did not
   name; keep each vocabulary short (tens of tags, not hundreds).
 - `tag_vocabularies` replaces the whole list. To add a tag, pass every vocabulary with the new
-  tag added. Relabelling a tag keeps its `key` (from `configure`'s output), so existing tags
+  tag added. Relabelling a tag keeps its `key` (from `get_config`'s output), so existing tags
   follow; a tag left out stops showing but is not deleted.
 - **Suggested tags.** A label outside the vocabulary is never created: captures and the server
-  store it as a suggestion, and `configure` lists `tag_suggestions` with how many entities and
+  store it as a suggestion, and `get_config(full=["tag_vocabularies"])` lists `tag_suggestions` with how many entities and
   examples. Show them to the partner. For each one they accept, add it to the right vocabulary
   (or as a synonym of an existing tag, if it means the same); stored suggestions are then
-  applied (`configure` says how many). Put the ones they reject in `dismiss_tags`
+  applied (`get_config` says how many). Put the ones they reject in `dismiss_tags`
   (`["sector:Quantum"]`) so they are not listed again. Never accept or dismiss without asking.
 

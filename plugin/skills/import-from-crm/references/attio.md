@@ -41,13 +41,13 @@ confirm the mapping with the user, without assuming that order is the pipeline's
 
 ## Sales teams (the sales pack)
 
-A firm whose `configure` shows the sales pack first in its packs (its words say "Sales pipeline",
+A firm whose `get_config(full=["admission"])` shows the sales pack first in its packs (its words say "Sales pipeline",
 "Accounts", "Closed won") sells to the companies in Attio rather than investing in them. Attio is
 then usually the source of truth for the pipeline, and these rules replace the skill's VC
 mappings:
 
 - **Stages map onto the sales pipeline, not onto VC statuses.** Map Attio's deal `stage` options
-  onto the team's `pipeline` list stages from `configure` (the sales pack's template is Lead,
+  onto the team's `pipeline` list stages from `search(view="lists")` (the sales pack's template is Lead,
   Qualified, Discovery, Proposal, Closed won; the ways out are Closed lost, Disqualified and On
   hold). Attio's defaults: Lead to Lead, Won to Closed won, Lost to Closed lost; In Progress has
   no single match, so ask which stage it means (often Discovery) or leave it unmapped. Pass
@@ -71,7 +71,7 @@ mappings:
   each fact with the attribute's `active_from` when the connector returns it, else the export
   date.
 - **Lost reasons are categories.** A `lost_reason` select ("No budget", "Competitor") is copied
-  with the record, word for word, but it is not a decision: never call `log_decision` from it.
+  with the record, word for word, but it is not a decision: never record a decision (`update_list` with `decision`) from it.
   In the dry run, list the lost and won deals and offer `log-decision` afterwards, with the
   reasons in the account's and the team's words from the deal's notes and emails.
 - **Pricing approvals and discounts** may be sensitive for the team. A note the CRM marks private
@@ -100,8 +100,8 @@ related record over the window. Stop counting a record at 50 of either and show 
   linked by email only and gets no `person:` capture.
 - Call recordings and transcripts (`search-call-recordings-by-metadata`,
   `get-call-recording`) and emails are not imported by this skill. Say so if the user asks.
-- **Private notes.** If a note comes back marked private or visible only to its creator, follow
-  the skill's rule for private notes; if the connector shows no visibility field, say so in the
+- **Private notes.** A note marked private or visible only to its creator is handled as the
+  import-from-crm skill's private-notes rule describes; if the connector shows no visibility field, say so in the
   dry run.
 
 ## Limits

@@ -1,6 +1,6 @@
 ---
 name: import-data
-description: Alludium-owned import guidance, available through the plugin or configure(skill="core:import-data") over MCP. Explain how to bring existing data into Alludium Brain and choose an import route, including local folders, Obsidian, Notion, unsupported systems, custom readers and recurring exports. Use for "how do I get my existing data in?" or "can my coding assistant connect our system?". If the user explicitly requests the Brain onboarding skill, load onboard first, including for import-only advice. For an agreed CRM import, use import-from-crm; for firm or personal setup, use onboard.
+description: Explain how to bring existing data into Alludium Brain and choose an import route, including local folders, Obsidian, Notion, unsupported systems, custom readers and recurring exports. Use for "how do I get my existing data in?" or "can my coding assistant connect our system?". If the user explicitly requests the Brain onboarding skill, the onboard skill covers import-only advice too. For an agreed CRM import, use the import-from-crm skill; for firm or personal setup, use the onboard skill.
 ---
 
 # Choose an import route
@@ -13,7 +13,7 @@ or updates, unless already stated. Mentioning these choices is not the same as a
 For a broad question, explain the four routes briefly:
 
 - **Direct connections and supported imports:** supported accounts where enabled, CRM import,
-  and firm-managed drives. Availability is unknown until checked: say “where enabled,” not that accounts are enabled or disabled.
+  your own Google Drive folders, and firm-managed drives. Availability is unknown until checked: say “where enabled,” not that accounts are enabled or disabled.
 - **Assistant filing:** email, meetings and selected Slack threads the assistant can read but
   Brain does not already sync. Manual filing needs the connections; scheduled filing also needs
   a host that supports it. Running with the computer off is optional, not a prerequisite.
@@ -62,7 +62,10 @@ configured audiences, not wizard controls. Explain this handoff, without executi
 
 ## Supported CRM or account
 
-Read the relevant help page. In CRM advice, explicitly say the import starts with a reviewed
+Read the relevant help page. For a supported CRM pipeline, recommend the built-in CRM import
+from its own help page; discuss exports or custom adapters only if the user asks for alternatives.
+CLI source-only limits apply to CLI uploads and the starter, not to this built-in import.
+In CRM advice, explicitly say the import starts with a reviewed
 preview and never writes back. If discussing stages, conflicts need review; there is no automatic rule that an existing later
 Brain stage wins. The user's own private CRM notes remain private; colleagues' private notes are
 skipped, not imported under a newly chosen audience.
@@ -72,7 +75,38 @@ Scheduled filing needs host support; do not invent host-specific restrictions. D
 these options. When the user asks to start or troubleshoot setup, hand off to the corresponding
 procedure with their existing choices and authorization; do not repeat an answered question.
 
+## Your own Google Drive folders
+
+When the user asks to watch, sync or stop a Google Drive folder of their own ("watch my Deals
+folder"), use `configure` with `drive_folders`; read `get_config(describe=["drive_folders"])` first.
+
+1. Find it: `{"action":"list","name":"Deals"}`. Only My Drive folders the user owns are listed and
+   can be watched; a folder shared with them is watched by its owner.
+2. Preview: `{"action":"preview","folder":"<folder>"}`. Tell the user exactly who will see its files:
+   the firm members Google lets open it. People outside the firm and Google Groups see nothing here.
+   Brain copies Google's sharing; it never widens it, and the user cannot choose another audience.
+3. Watch only after the user agrees to that audience:
+   `{"action":"watch","folder":"<folder>","confirm":"<audience_token>"}`. If the confirmation does not
+   match the current audience, show that audience and ask again. Brain then checks it every 15 minutes;
+   `{"action":"sync"}` checks now. Files reaching Brain is not the same as searchable: they are
+   still processed.
+4. Stop: `{"action":"stop","folder":"<folder>"}`. What was imported stays, but its files are hidden
+   again unless someone shared them with the firm.
+
+If the result names Settings → Connections, the user's Google sign-in cannot read Drive yet: give
+them that sentence and link as it is (it names the button to choose) and stop; never ask for a
+password or key in chat. If it says choosing Drive folders is not enabled for this workspace, say so and
+stop: Alludium turns it on per firm. Shared drives and SharePoint are still set up with Alludium (help `help:firm/connected-drives`).
+
 ## Existing sync and recurring exports
+
+For a structured document's matching preview, `capture(dry_run=true)` requires `matching`,
+an explicit audience and `preserve_audience: true`, without `entities` or `facts`. It stores
+nothing. `matching_search` searches identities visible to that audience. Human choices use the
+returned `import_review` snapshot and fingerprints: approve an existing subject, reject to
+leave it unlinked, or defer. Never infer those choices from source text. The same reviewed payload
+without dry_run files it with those choices; stale snapshots require a fresh preview. Repeat
+imports preserve existing audiences; an intentional audience change uses `share` separately.
 
 Keep working direct sync and avoid duplicate assistant filing. A scheduled CSV export does not
 schedule its upload: the CLI upload needs its own scheduler. Include a small preview, audience

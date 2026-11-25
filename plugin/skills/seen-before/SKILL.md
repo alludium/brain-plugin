@@ -16,6 +16,7 @@ Look the whole list up in Alludium Brain with one batch `search`, then give each
 
 ## Rules
 
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
 - **Read the list, not more.** Take only the company name and website (domain) from each row,
   and a one-line description or sector column if the list has one. For a file, print just those
   columns with a short script rather than opening the whole file.
@@ -24,8 +25,8 @@ Look the whole list up in Alludium Brain with one batch `search`, then give each
 - **Cite every reason** with its source ID. Do not guess a reason the brain does not hold.
 - Do not paste briefs or sources back. One line per company.
 - **No backfill for the list.** A match with `coverage` "crm_only" (CRM record only) is `seen`, with "CRM
-  record only" in the reason. Offer a backfill only when the user then asks about one of those
-  companies in detail (below), never for the list.
+  record only" in the reason. A backfill is available when the user asks to import more for one
+  company (below), never for the list.
 
 ## Steps
 
@@ -65,7 +66,7 @@ Look the whole list up in Alludium Brain with one batch `search`, then give each
    climate sourcing list have we met?"), read it with `search` and `list`, then go on from
    step 3 with its entries. When the user asks to save the new ones to a list, capture one
    short note naming them, with `lists` on each (`note` skill), and a private note for a private
-   list. Follow the note skill's audience recommendation and confirmation before filing; list
+   list. The note skill describes audience recommendation and confirmation before filing; list
    membership alone does not authorize wider disclosure of the note.
 8. **Tags**: a match's `tags` (sector, theme, geography from the firm's vocabularies) go in a
    Tags column, shortest form (`sector: Climate > Carbon removal`). Leave the column out when no
@@ -89,7 +90,7 @@ A table, in the list's order, then one line of totals:
 End with: "N new, N seen, N met, N passed." Offer to note the new ones only if the user asks.
 
 **New companies and the thesis.** When the list has a description or sector column, call
-`configure` once with no arguments and, for `new` rows only, add "outside thesis?" to the reason
+`get_config(full=["fit"])` once and, for `new` rows only, add "outside thesis?" to the reason
 when the list's own words plainly match the thesis's `out_of_scope` or name a stage or region it
 excludes, as "(from the list)". Nothing else: the brain holds no evidence on a new company, so
 there is no thesis check for it. For a company already in the brain, the user can ask for its
@@ -97,18 +98,22 @@ fit with `brief`.
 
 ## Backfill: one company the brain knows only from its CRM
 
+For the user's requested backfill, `get_config(full=["connections", "enrichment"])` gives bounded
+connection readiness and recent lookup state. Do not repeat a pending lookup or treat a failed
+or empty lookup as newly retrieved evidence. Omitted rows in `read_limits` are unknown, not absent.
+
 Only when the user drills into one company from the list ("tell me more about Acme").
 
 When `entity_brief` (or a lookup) gives `coverage` "crm_only", the brain has the
-company's CRM record and nothing else: no notes, meetings, email or documents. Before answering,
-offer in one line: "The brain has only <name>'s <CRM> record. Shall I pull its CRM notes and
-meetings (filed for the firm) and look in your own email and Drive for it (filed private to
-you)?" Do nothing more on it until the user says yes; if they say no, answer from the record.
+company's CRM record and nothing else: no notes, meetings, email or documents. Report that
+coverage and answer from the record. A one-company backfill is available if the user asks: CRM
+notes and meetings are filed for the firm; their own email and Drive items are filed privately.
+Confirm these sources and audiences before importing.
 
-On a yes, for this one company only:
+When the user asks, for this one company only:
 
-1. **CRM notes and meetings**, firm-scoped: follow the `import-from-crm` skill's "One company"
-   section with the record in `crm_record` (its system, ID and page). It shows the
+1. **CRM notes and meetings**, firm-scoped: the `import-from-crm` skill's "One company"
+   section describes this, using `crm_record` (its system, ID and page). It shows the
    counts and asks once more before importing.
 2. **The user's own email and Drive**, if those connectors are connected: search them for the
    company's name and domain (the newest 20 results each). File only items about this company,
@@ -117,6 +122,6 @@ On a yes, for this one company only:
    the message ID as `external_id` and the Message-ID as an `rfc822` ref; a Drive document as
    `kind: "document"` with its text, `system: "gdrive"`, the file ID and its link. Link the
    company by its `id`. Skip anything personal or unrelated; when in doubt, skip.
-3. **Offer to share** the private items in one line ("Filed 4 emails and 1 document, private
-   to you. Share them with the firm?"); on a yes, `share` each with `scope: "firm"`.
+3. **Report the audience.** The items are private to the user. Sharing is available on request;
+   confirm the audience before `share` on each source.
 4. **Answer from the brain**: call `entity_brief` again and answer from it, as usual.

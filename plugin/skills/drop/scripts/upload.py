@@ -44,6 +44,7 @@ ACCEPTED = {
     ".markdown": "text/markdown",
     ".html": "text/html",
     ".htm": "text/html",
+    ".json": "application/json",
 }
 MAX_LISTED = 50
 TIMEOUT = 120

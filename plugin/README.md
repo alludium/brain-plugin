@@ -13,7 +13,12 @@ Inside the product and its help pages it is called Alludium Brain.
 - Logs decisions and moves deals through your firm's own process
 - Tracks follow-ups and tasks you ask colleagues for, or that colleagues ask of you
 - Shows what changed since you last looked
-- Prepares IC material in your firm's house style
+
+The plugin bundles these core skills: `brief`, `capture-meeting`, `drop`, `get-help`,
+`import-data`, `import-from-crm`, `invite-colleague`, `log-decision`, `note`, `onboard`,
+`playbook`, `prepare-meeting`, `profile`, `seen-before`, `tasks` and `whats-new`.
+Meeting prep adapts to your role. VC firms also have `ic-prep` and a specialised
+`prepare-meeting` as firm playbooks you can ask for by name.
 
 Every answer cites its sources, so you can open the note, email or document a fact came from.
 
@@ -23,16 +28,28 @@ Add it from the Claude directory, or in Claude Code:
 
 ```
 /plugin marketplace add alludium/brain-plugin
-/plugin install brain@alludium-brain
+/plugin install alludium-brain@alludium-brain
 ```
 
 You need an Alludium account for your firm. After installing, sign in with your work account
 when Claude asks you to connect Alludium.
 
+If you already installed `brain`, reinstall once:
+
+```
+/plugin marketplace update alludium-brain
+/plugin uninstall brain@alludium-brain
+/plugin install alludium-brain@alludium-brain
+```
+
+The connector address stays the same. Sign in when asked, keeping one connection to that address.
+
 ## What it sends and fetches
 
 - The skills call one remote MCP server, Alludium's own, over HTTPS. You sign in with OAuth;
   the plugin holds no passwords or keys.
+- Core skill instructions ship in this plugin. MCP-only clients use the same connector URL
+  and can read the core skills as reference.
 - What you ask Alludium to capture is sent to Alludium and stored for your firm, visible
   only to the audience you choose: only you, named colleagues, a group, or the whole firm.
 - The `drop` skill uploads files you choose to your firm's Alludium, using a small

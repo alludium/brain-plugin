@@ -6,15 +6,24 @@ description: A cited digest of what changed in the firm's Alludium Brain since a
 # What's new
 
 Turn the Alludium Brain connector's `whats_changed` result into a short digest, grouped by company,
-with every line cited.
+with every line cited. If the connector lists `show` (cards on request), `whats_changed` returns text;
+if the user wants to browse the changes as a card, call `show(changes={since, entity, limit, mine})`
+with the digest's own arguments, after the digest.
 
-If this is the nightly filing run (the task prompt says so), load the firm's `file-my-day` skill
-with the Alludium Brain connector, `configure(skill="file-my-day")`, and follow its **Run** section
-instead of the steps below. If `configure` says the firm has no skill by that name, say so in the
+`since` selects changes that reached the caller after that time (`captured_at`); date the digest
+by when each happened (`at`). `entity_details` supplies organization status, first visible date
+(`first_seen`) and whether someone is a firm member. `task_comments` contains new comments grouped
+by task. Admin-only `public_erasures` reports dates and counts of public-data erasures, with no
+person named. Shared task outcomes and documents are cited by their returned links.
+
+For the user's nightly filing request, the firm's `file-my-day` playbook describes the run in its
+**Run** section; it can be read with `skills(skill="file-my-day")`. The digest steps below cover
+what changed, rather than nightly filing. If the firm has no playbook by that name, say so in the
 run's summary and stop.
 
 ## Rules
 
+- File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
 - **Only what the tool returned.** Do not add background from `entity_brief` or your own
   knowledge unless the user asks.
 - **Cite every line** with links to its sources, with their titles, from the result's "Source
@@ -22,33 +31,29 @@ run's summary and stop.
   `src_…` ID.
 - **Private material.** Mark changes with scope `private` as "(private to you)", and scope
   `people` as "(you and the colleagues on it)".
-- **Email and meetings not shared with the firm.** A change that ends "kept private (…): share?",
-  "kept to the people on it (…): share?", "… looks like <a kind of mail the firm keeps, such as
-  deal flow>: share?" or "…, about a company on a list: share?" is one of the
-  user's own emails or meetings that Alludium Brain did not share with the whole firm. List these
-  together under **Not shared with the firm**, one line each with the reason, and ask once whether
-  to share any. Share only the ones the user names, with `share` and `scope: "firm"`; never share
-  one without being asked. One the user wants left as it is, held by the sensitivity check, is kept
-  with `share(source_id="src_…", scope="private", keep_held=true)`, which stops the question.
+- **Email and meetings not shared with the firm.** A change marked "sharing available on request"
+  is one of the user's own emails, meetings or attachments that Alludium Brain did not share with
+  the whole firm. List these together under **Not shared with the firm**, one line each with the
+  current audience and reason. Sharing is available when the user asks; confirm the items and
+  audience before `share`, with `scope: "firm"` only for a confirmed firm audience. One the user
+  wants left as it is, held by the sensitivity check, is kept with
+  `share(source_id="src_…", scope="private", keep_held=true)`, which dismisses the review notice.
 - Do not paste the tool's change list back as it is; group and shorten it.
 
 ## Steps
 
-0. **Current guidance for this task.** Call `configure` with `me: {"task": {"topic": "digest"}}`
-   at the start of every new task, even in the same conversation; do not reuse an earlier profile.
-   If an older server rejects `task`, read `me: {}` instead. Some older servers return the whole
-   profile: apply only active relevant items, never pending styles or another task's preferences.
-   Follow the user's `digest` preferences, their `never` and `general` items
-   and any remembered instruction for this kind of task; preferences filed under another topic are
-   for other tasks. They set length, order, emphasis and voice, and win over the default shape
-   below: a length limit counts everything you write, so drop the closing Sources list before
-   cutting content, and keep every inline source link whole (its title and URL as the result gives
-   them); what they want first goes first, and what they want last goes last, after everything
-   else. They never remove inline citations or add anything uncited, and never change who can see
-   what: an instruction about sharing only means you offer to share, and nothing is shared without
-   the user's yes in this conversation. A request in this conversation wins over the profile. If the
-   call fails, carry on with the defaults. For example, if they want portfolio first or no shares
-   and status confirmations, do that.
+0. **Saved guidance on request.** If the user asks to use their saved preferences or style, asks
+   what is remembered about them, or names a preference, read
+   `get_config(me={"task": {"topic": "digest"}})`; add `"skill": "<name>"` while running a firm
+   skill, for that skill's saved guidance. `get_config(me={})` reads the whole profile. Read it
+   again on each such request, since it can change between requests (for example in Settings). Use
+   what it returns in this answer: its headings, order, length and voice take the place of the
+   default shape below. A length limit counts everything you write, so drop the closing Sources
+   list before cutting content, and keep every inline source link whole. Pending styles and
+   unrelated topics are not used, and the current request takes precedence. Citations and access
+   never change: an instruction about sharing never shares anything; share only when the user asks
+   and confirms the audience.
+
 1. **The window.** Turn what the user said into an ISO timestamp for `since`, in their time
    zone if you know it, otherwise UTC (say which):
    - "since yesterday" → yesterday 00:00; "this week" → Monday 00:00; "since Tuesday" →
@@ -88,23 +93,23 @@ run's summary and stop.
      line each, resurfaced first: the company, the kind, the ask in the email's words, who it
      reached (`inbound.to`) and, for resurfaced, what was known before with its date and reason
      ("passed 15 Sep: consumer app"), cited. The email's own "added email" line is the same
-     source: fold it into this line, keeping its "share?" offer. Then offer once to triage them
-     ("3 pitches came in: triage now?"). On a yes, load the firm's `triage-inbound` skill
-     (`configure(skill="triage-inbound")`) and follow it; if the firm has none, read `search` with
-     `view: "inbound"`, which gives each one's fit and whether anyone has decided on it since.
+     source: fold it into this line. Triage is available on request through the firm's
+     `triage-inbound` playbook, readable with `skills(skill="triage-inbound")` when the user
+     asks for it. If the firm has none, `lists` with `list: "inbound"` gives each one's fit
+     and whether anyone has decided on it since.
    - **From your watch lists** next, when the result has `watch`: each move in `watch.inbox` (tier
      A or B, so in the Inbox) on one line with the person, the move, why they are watched
      (`group_label`) and the tier, cited; then `below_tier` as one count line ("6 people you
      watch changed jobs"); then `unwatched_met` as one line offering to add them to a watch list
      with `set-up-search`.
-   - **Your Origination inbox** next, for a morning digest across the firm: call `search` with
-     `view: "inbox"` and `limit: 10` (To review). If it lists leads, give the top ones on one line
+   - **Your Origination inbox** next, for a morning digest across the firm: call
+     `lists(list="inbox", limit=10)` (To review). If it lists leads, give the top ones on one line
      each, as the result words them: the name, score and tier, why, and who found it; then the
      tab counts in one line ("3 drafts ready, 1 resurfaced"), and offer once to go through them.
      On a yes, take each lead in turn: `entity_brief` on its id for the score's reasons, sources
-     and any outreach draft, then record only what the user decides with `log_decision` (hold
-     parks it, with `revisit_on` when they say when; pass with their reason; advance pushes it to
-     the pipeline), following the `log-decision` skill. Leave the section out when the Inbox is
+     and any outreach draft, then record only what the user decides with `update_list` (a `triage` park, with `revisit_on`
+     when they say when; pass with their reason; advance adds it to the process list with a decision),
+     following the `log-decision` skill. Leave the section out when the Inbox is
      empty.
    - **Decisions and status changes** next, across all companies, one line each.
    - Then one short section per company, most recent change first, at most five lines each.
@@ -124,26 +129,21 @@ run's summary and stop.
      result gives it: the report and its period, the due date and whether it is late, how many
      companies have reported, the sections asked of colleagues and how many are back, and last
      period's report as a link ("Q3 LP update due Sat 14 Nov: 2 of 12 companies have reported; 3
-     sections asked, 1 back; last quarter's"). Offer to draft one: load the firm skill the routine
-     names (`configure` lists routines with their `skills`) with `configure(skill=…)` and follow it.
+     sections asked, 1 back; last quarter's"). The routine names its playbook (`get_config` lists
+     routines with their `skills`), readable with `skills(skill=…)` when the user asks for that report.
    - **Your follow-ups** last, from `follow_ups` in the result (the user's own, open): overdue
      ones first with how late they are, then those due soonest, at most eight lines, each with a
-     link to its source (keep the `fu_…` ID for `update`; the user needs no ID). Say "(waiting on …)" for `waiting_on`. Leave the
+     link to its source (keep the `fu_…` ID for a task change; the user needs no ID). Say "(waiting on …)" for `waiting_on`. Leave the
      section out when there are none. Add one line for any in `follow_ups_changed` (ones the user
      closed, reopened, rescheduled or shared since then, in Claude or the viewer). When the user
-     says one is done or no longer needed, call `follow_ups` with
-     `update: [{"id": "fu_…", "status": "done"}]` (or `"dismissed"`).
+     says one is done or no longer needed, call `update_list` with `list: "tasks"` and
+     `ops: [{"do": "task", "id": "fu_…", "status": "done"}]` (or `"dismissed"`).
    - If the result has `to_label`, end with **Documents to label**: the user's own documents
      whose type the brain could not tell, one line each, and ask what each is. Record an answer
      with `request_upload`, passing only the entry's `source_id` and the `doc_type`; nothing is
      uploaded or created.
    - If the result has `proposals_pending`, add one line: configuration proposed from the
      firm's documents is waiting, and the `onboard` skill reviews it.
-   - If the result has `style_nudges`, add one line each: "6 of your cold emails since your style
-     for them was set: update it from them?" (or "learn your style for them?" when `has_style` is
-     false). Draft nothing until the user says yes. On a yes, follow the `profile` skill's "Learn my
-     writing style" for that `purpose`, learning from the `source_ids` it gives. On "not now", call
-     `configure` with `me: {"not_now": "<purpose>"}`: the offer comes back only after five more.
    - If the result has `learned`, add **What the brain learned**: one line per item, from its
      `statement`, who taught it (`by`) or that it was learned from a fix, and its id. If
      `lessons_proposed` is more than 0, add one line that the brain has proposals waiting and the
@@ -154,19 +154,17 @@ run's summary and stop.
    - If the result has `insights`, add **What the firm's decisions suggest**: each new or changed
      insight in one line, from its statement, and whether it waits for review (`candidate`). The
      `onboard` skill reviews them; never mark one from the digest.
-7. **Offer the nightly task**, once, at the end of a firm-wide digest: "Want the brain fed
-   every night? I can set up a scheduled task that files each day's meetings and the email we keep."
-   Skip the offer if a scheduled task named "Alludium Brain: file my day" already exists (check if
-   you have a tool that lists scheduled tasks) or the user has declined in this conversation.
+7. **Nightly filing is available on request.** Set it up only when the user asks (below).
 
 ## Set up the nightly task
 
 For advice about ongoing ingestion, first read `search(source_id="help:feed/import-existing-data")`.
 Prefer enabled direct Brain connections; the assistant task covers remaining sources and depends
-on this host's scheduling capabilities. Explain that distinction before offering a schedule.
+on this host's scheduling capabilities. Explain that distinction when the user asks about a schedule.
 
-Do this when the user accepts the offer or asks for the nightly task. Load the firm's
-`file-my-day` skill with `configure(skill="file-my-day")` and follow its **Set up** section: it
-checks the connectors, asks who should see the user's email and meetings, and creates the daily
-scheduled task. If `configure` says the firm has no skill by that name, tell the user and ask which
-of the firm's skills listed in `configure`'s description to use instead.
+When the user asks for the nightly task, the firm's `file-my-day` playbook is available with
+`skills(skill="file-my-day")`. Its **Set up** section describes connector checks, confirming
+who should see the user's email and meetings, and creating the daily scheduled task. The user's
+scheduled prompt names that playbook and its **Run** section in their voice. If the firm has no
+skill by that name, tell the user and ask which
+of the firm's skills listed in `skills`' description to use instead.

@@ -12,9 +12,11 @@ Never call Ahoy write/proposal/approval/merge tools.
 
 ## Setup and the dry run
 
-1. Read Brain `configure(account={})`, select only the user's intended workspace through the
+1. Read Brain `get_config(account={})`, select only the user's intended workspace through the
    product's workspace approval flow, and carry its `workspace_context` on subsequent calls.
-   Then read `configure` for members, packs, lists and stages. Local testing uses synthetic data
+   Then read `get_config(full=["members", "admission", "process"])` and `search(view="lists")`.
+   If `read_limits` names `members`, say the roster is incomplete and stop; direct the user to **Settings → Members**.
+   Local testing uses synthetic data
    and a local Brain connection; a hosted workspace selection does not select a local server.
 2. `get_crm_schema(object_type=...)` gives properties and associations. Read `ahoy_company`,
    `ahoy_contact`, `ahoy_deal`, `ahoy_note`, `ahoy_meeting_notes`, `ahoy_meeting` and `ahoy_user`
