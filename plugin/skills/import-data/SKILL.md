@@ -80,8 +80,11 @@ procedure with their existing choices and authorization; do not repeat an answer
 When the user asks to watch, sync or stop a Google Drive folder of their own ("watch my Deals
 folder"), use `configure` with `drive_folders`; read `get_config(describe=["drive_folders"])` first.
 
-1. Find it: `{"action":"list","name":"Deals"}`. Only My Drive folders the user owns are listed and
-   can be watched; a folder shared with them is watched by its owner.
+1. Find it: `{"action":"list","name":"Deals"}`. Only My Drive folders the user owns are listed; a
+   My Drive folder shared with them is watched by its owner. A folder inside a shared drive is not
+   listed: ask for its link and preview that. It can be watched when the user is a member of that
+   shared drive and Google shows them its sharing; never the whole drive, and never suggest changing
+   anyone's Google role to make it watchable.
 2. Preview: `{"action":"preview","folder":"<folder>"}`. Tell the user exactly who will see its files:
    the firm members Google lets open it. People outside the firm and Google Groups see nothing here.
    Brain copies Google's sharing; it never widens it, and the user cannot choose another audience.
@@ -96,7 +99,7 @@ folder"), use `configure` with `drive_folders`; read `get_config(describe=["driv
 If the result names Settings → Connections, the user's Google sign-in cannot read Drive yet: give
 them that sentence and link as it is (it names the button to choose) and stop; never ask for a
 password or key in chat. If it says choosing Drive folders is not enabled for this workspace, say so and
-stop: Alludium turns it on per firm. Shared drives and SharePoint are still set up with Alludium (help `help:firm/connected-drives`).
+stop: Alludium turns it on per firm. Whole shared drives and SharePoint are still set up with Alludium (help `help:firm/connected-drives`).
 
 ## Existing sync and recurring exports
 
