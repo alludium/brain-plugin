@@ -6,7 +6,7 @@ description: Invite a colleague to Alludium Brain or resend their welcome email.
 # Invite a colleague
 
 Any active member can invite colleagues. This grants ordinary member access and sends an email
-with two routes: sign in to the app, or choose an AI and copy the current setup prompt.
+with one sign-in link that opens setup, where they choose their AI and copy its setup prompt.
 
 1. Use the chat's current workspace_context. If none is established, read `get_config(account={})`
    and verify the intended workspace. Never invite into a workspace inferred from an email domain.
@@ -23,6 +23,9 @@ with two routes: sign in to the app, or choose an AI and copy the current setup 
    first sign-in too. If deactivation blocks the invite, stop. Only a firm admin can restore access,
    even when the firm has no admin configured. Do not offer an ordinary member an configure call or
    another workaround; offer Alludium help if there is no admin.
+5. If `invite_colleague` refuses, tell the user why and ask before trying again with different
+   details, such as another name or no name. Never re-send on your own. A name already listed for a
+   member with a different email needs a name that tells the two apart, or a check in Members.
 
 For several explicitly requested colleagues, report each outcome; do not repeat successful sends
 when retrying failed ones. Do not claim inbox delivery, acceptance or setup completion from a sent
