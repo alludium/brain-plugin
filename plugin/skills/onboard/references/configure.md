@@ -3,7 +3,7 @@
 Permissions, limits, templates/routines, list catalogues and mail filing: `references/sections.md`.
 
 - People and Companies are seeded types using `general` behaviour, holding `person` and
-  `organization` respectively. Read `list_types: {}` for their visible IDs. Every workspace has
+  `organization` respectively. Read `get_config(list_types={})` for their keys and IDs. Every workspace has
   core lists keyed `core:people` and `core:companies`, readable through `lists(list=…)` and
   `lists()`. They query existing visible entities; a list never widens source access.
   Additional lists keep independent contexts. Removal keeps the entity and its evidence. Core lists
@@ -27,15 +27,16 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
   Paused packs must resume first; retired defaults are refused. Restore missing criteria before a
   report that needs them. Skills retain `skills: [{op: "restore", name: "…", version: N}]`.
 
-- When making a list, `lists: [{name, item_type, scope, list_type: "lty_…"}]` uses an existing
-  type. Type editing is on by default unless an operator has switched it off for the firm.
+- When making a list, `lists: [{name, scope, list_type: "people"}]` uses the seeded People type and
+  infers `item_type`. Pass a visible type's key or ID. Type editing is on by default unless an
+  operator has switched it off for the firm.
   If configure says editing is switched off, ask Alludium to restore it. The chosen type must be a
   visible type with the same behaviour (`type`, default `general`). Leave out stages, fields and
   template: the type supplies them. The list's audience must fit inside the type's audience.
   An existing list cannot switch type. Changing one list's stages or fields forks its shared type;
   changing a type for all its lists uses `list_types` (alone, without `config_version`, one operation
-  per call): `{}` reads the
-  visible types; `create`, `duplicate` (`type`, `name`, `scope`), `preview` (`type` plus the whole new
+  per call). `get_config(list_types={})` reads the visible types. Use the key or ID for `type` in
+  `duplicate` (`type`, `name`, `scope`), `preview` (`type` plus the whole new
   `stages`, `fields`, `name` or `description`) and `edit` (the same, with the preview's
   `expected_revision` = `revision`, `impact_token` and a `stage_map` for each occupied removed stage).
   To change a field's kind or remove choices in use, include `value_map: {field_key:
@@ -47,8 +48,9 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
   refuse `hidden_impact`, even if mapped. Entity conversions and pipeline stage edits remain refused.
   Always preview first, tell the user what each list would lose, and edit only after their yes. A
   stale or changed preview (`stale_revision`, `impact_changed`) means preview again. After confirmation,
-  send `list_types: {archive: "lty_…"}` alone to archive an unused standalone type the caller may edit.
-  Any list using it prevents archiving.
+  send `list_types: {archive: "<key or ID>"}` alone to archive a standalone type the caller may edit. Lists
+  using it keep their stages, fields, entries and history; it is no longer offered for new lists,
+  duplicates or edits. A type with stage actions refuses `type_has_actions` until an edit clears them.
 - For "create a task for the owner when an account goes at risk", configure the **list type**:
   `stage_actions: {at_risk: [{key: "owner_follow_up", kind: "create_task", to: {field: "owner"},
   action: "Review account risk", due_in_days: 2}]}`. `owner` must be a `member` field.
@@ -82,8 +84,9 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
   `{"remove": [...]}` to change some); it never creates a person, and each member sees only the people
   they may see. A field that has held links can't change kind, narrow or be removed.
   Record types don't take entity fields yet.
-- For records, `lists: [{name, list_type: "decision", scope}]` makes a Decisions list. A firm's
-  own record type uses its visible `lty_…` ID or `x.…` key instead. Leave out `item_type`, stages
+- For records, `lists: [{name, list_type: "decision", scope}]` makes a Decisions list. Use
+  `records.pr` for a visible seeded pull request type. A firm's own record type accepts its
+  key or ID, and its `x.…` alias. Leave out `item_type`, stages
   and fields; the records type supplies them. These create a new records list, never an entity list.
 - The connector lists each section by name and one line only. `get_config` with `describe` (alone) and the
   sections you are about to write, e.g. `{"describe": ["fit", "funds", "members"]}`, returns each

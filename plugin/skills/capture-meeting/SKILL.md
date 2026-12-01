@@ -1,6 +1,6 @@
 ---
 name: capture-meeting
-description: Do not offer to file on your own. File a meeting's notes, or a Slack thread, into the firm's Alludium Brain word for word, with the source IDs from the notes connector (Granola, Fireflies, Otter, Fathom, Zoom, Teams or Google Meet) or Slack. Use after a call when the user says "file this meeting", "capture my call with …", "save today's meeting notes to the brain", or pastes meeting notes and asks to keep them, and when they say "file this Slack thread" or "save the #deal-flow discussion about Acme to the brain".
+description: 'Do not offer to file on your own. File a meeting''s notes, or a Slack thread, into the firm''s Alludium Brain word for word, with the source IDs from the notes connector (Granola, Fireflies, Otter, Fathom, Zoom, Teams or Google Meet) or Slack. Use after a call when the user says "file this meeting", "capture my call with …", "save today''s meeting notes to the brain", or pastes meeting notes and asks to keep them, and when they say "file this Slack thread" or "save the #deal-flow discussion about Acme to the brain".'
 ---
 
 # Capture a meeting

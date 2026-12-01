@@ -12,9 +12,9 @@ does not need a code sandbox or a desktop extension. The card follows processing
 source. Do not report a completed upload until processing is done. If the host cannot display the
 card, offer the browser Add Source link returned by the tool; it does not keep the title, type,
 entities or hints. For task outcomes, revisions, original dates or provenance from another
-system, use the existing script flow below so that context is preserved; do not silently replace
-it with an ordinary picker upload. Never request or display a card's transfer
-token. If sign-in changed, open a fresh card so the user can see the current firm and identity.
+system, use the script flow below when its helper is available, so that context is preserved;
+do not silently replace it with an ordinary picker upload (see "Without the helper" below). Never
+request or display a card's transfer token. If sign-in changed, open a fresh card so the user can see the current firm and identity.
 
 
 # Drop files into Alludium Brain
@@ -52,29 +52,52 @@ For a separate note the user supplied alongside a file, the full catalogue is
   if the supplied date differs; report that warning rather than claiming the date was corrected.
 - Do not print upload URLs back to the user.
 
-The script is at `${CLAUDE_SKILL_DIR}/scripts/upload.py`. If that path was not filled in, it is
-`scripts/upload.py` next to this SKILL.md. It uses only the Python standard library.
-When this skill is loaded through MCP without an installed plugin, the tool result includes the
-same helper source as `scripts/upload.py`. If this host can run Python, save that exact source to a
-temporary file and use its absolute path in the commands below; do not guess an installed skill path.
-If this host cannot run Python, use the Add Source card or browser link for ordinary uploads.
-For operations the picker cannot preserve (original dates, provenance, task outcomes, revisions
-or a Word reference document), explain the missing transfer capability and offer a
-host with Python or the Brain CLI. Do not silently discard that context to make an upload succeed.
+## Where the helper is
+
+The steps below use the helper `scripts/upload.py`, which uses only the Python standard library.
+
+**When Alludium Brain's MCP server supplied it.** You have the helper when Brain served this skill
+(`core:drop`) together with it, by any of these routes: the `skills` tool result includes its
+source or lists `scripts/upload.py` with a `load_ref` you read with `skills`; the skill's resource
+`skill://core/drop/scripts/upload.py` sits beside this SKILL.md; or a `configure` result includes it
+inline. If this host can run Python, save that exact source to a temporary file and use its
+absolute path as `<helper path>` in the commands below.
+
+**Without the helper.** The installed Alludium Brain plugin ships no scripts. When this skill came
+from the installed plugin with no helper beside it, there is no helper: do not look for it, fetch
+it from Alludium Brain or anywhere else, download it or write a replacement. When this host
+cannot run Python, you cannot run a helper Brain supplied either. In both cases skip the steps,
+the reference-document section and the fallback below. Instead:
+
+- **One ordinary file:** use the Add Source card (`request_upload(interactive=true)`) as described
+  at the top, or its browser link if the host cannot display the card. It takes one file up to
+  25 MiB at a time.
+- **A folder, a data room or many files, or a file over 25 MiB:** offer the Brain CLI
+  (`brain upload`), which the user installs and runs themselves; its uploads are private by default.
+  It accepts PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), Markdown, text, CSV and HTML
+  files only: it refuses other types and skips them in a folder, so name any such files. Use the
+  Add Source card for each JSON, PNG, JPEG or WebP file up to 25 MiB; the card does not take other
+  types (for example ZIP archives or legacy Office files), so say so. Email-in is the other route:
+  `get_config(full=["email_in"])` gives the firm's address, and anything sent there is shared with
+  the whole firm.
+- **Original dates, external-system provenance, task outcomes, revisions or the firm's Word
+  reference document:** say that this assistant cannot preserve that context here. Offer an
+  ordinary upload without it only if the user agrees to lose it; otherwise leave it for now. Do not
+  silently discard that context to make an upload succeed.
 
 ## Steps
 
 1. If the user did not give paths, list the attached files (names and sizes only):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/upload.py" --list
+   python3 "<helper path>" --list
    ```
 
    Pass a directory to look elsewhere: `--list /path/to/dir`.
 2. Hash and type the files (a file or a directory; prints one JSON line per file):
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/upload.py" --prepare <file or directory> ...
+   python3 "<helper path>" --prepare <file or directory> ...
    ```
 
    JSON evidence files must be valid UTF-8 JSON; their saved text and original bytes are preserved.
@@ -119,7 +142,7 @@ host with Python or the Brain CLI. Do not silently discard that context to make 
 4. Check that this machine can reach the upload host, using any one `upload_url`:
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/upload.py" --check "<upload_url>"
+   python3 "<helper path>" --check "<upload_url>"
    ```
 
    If it prints `EGRESS FAIL`, stop and offer the fallback (below), quoting the `EGRESS FAIL`
@@ -136,7 +159,7 @@ host with Python or the Brain CLI. Do not silently discard that context to make 
    Then upload them all in one call. The script deletes the plan when it finishes:
 
    ```bash
-   python3 "${CLAUDE_SKILL_DIR}/scripts/upload.py" --put <path to vcbrain-upload-plan.json>
+   python3 "<helper path>" --put <path to vcbrain-upload-plan.json>
    ```
 
    Copy each `upload_url` exactly; they are signed and expire after about 15 minutes. If the
@@ -172,7 +195,7 @@ replaces the firm's current one for everyone, so say so first. If the result has
 
 ## Fallback when the upload cannot get through
 
-This sandbox cannot reach Alludium Brain's storage, so the files never left. Offer these options in order:
+This section follows a helper run (`EGRESS FAIL` or `FAIL`). This sandbox cannot reach Alludium Brain's storage, so the files never left. Offer these options in order:
 
 1. **Add Source in chat.** For an ordinary upload (the result includes `browser_upload_url`),
    call `request_upload(interactive=true)` and ask the user to select the original. The card
