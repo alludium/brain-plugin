@@ -1,7 +1,5 @@
 # Fact keys
 
-Generated from `capture_vocabulary()`; regenerate from server/ with `uv run python -m brain_tests.fact_keys --write`.
-
 All built-in packs, grouped by pack and entity type, with synonyms in brackets. Each pack includes any kernel keys. The tool listing shows only the default packs. The firm's custom fields are also accepted.
 
 ## Venture capital (`vc`; default)
