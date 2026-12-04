@@ -108,8 +108,8 @@ buys and the words to say:
    It grants ordinary member access and sends an email with app sign-in and AI setup links.
    Report each result honestly: access may exist even when email sending failed. Existing
    roles are preserved, and deactivated people need a firm admin to restore them.
-7. **Existing collections**, if the firm has a vault, Notion pages or another source to script:
-   offer the Brain CLI guide and access to the private import starter. Begin with a reviewed
+7. **Existing collections**, if the firm has a vault, Notion pages or another source to import:
+   offer the Brain CLI guide, for the user to install and run themselves, and access to the private import starter. Begin with a reviewed
    selection; do not import a whole account or assume source permissions become Brain sharing.
 
 Reply with what was saved (the sections, in plain words; no source ID or link: the user does not

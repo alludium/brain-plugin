@@ -8,8 +8,8 @@ re-run to change what is configured. The rules in SKILL.md apply.
    its process, its strategy or what it looks for, its fund documents), offer to start from
    them: run the `drop` skill on them, passing `doc_type` for each one the partner named (for a
    venture firm `investment_process`, `thesis`, `firm_policy`, `lpa`, `ppm`, `fund_deck`; the
-   `drop` skill lists them). Without a scope, a document stays private to the partner; that is
-   fine, its proposals are theirs to accept.
+   `drop` skill lists them). The Add Source card starts at **Only me**; keep that unless the
+   partner chooses otherwise, since its proposals are theirs to accept.
    Wait for the jobs (`job_status`), then call `get_config(full=["proposals"])` and go to step 1a. Do not read
    the documents yourself.
 

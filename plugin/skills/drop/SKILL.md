@@ -62,7 +62,9 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
   (`brain upload`), which the user installs and runs themselves in their own terminal; the
   plugin's README gives the pinned version and its checksum, and Alludium help has the install
   and sign-in steps. Not for validation artifacts (above). Its uploads are private to the user
-  unless they pass `--scope firm`. It accepts PDF, Word (.docx), PowerPoint
+  unless they pass `--scope firm`, except that a changed file uploaded again from the same path
+  becomes a new version and keeps the earlier version's audience, whatever `--scope` says: tell
+  them before they upload. It accepts PDF, Word (.docx), PowerPoint
   (.pptx), Excel (.xlsx), Markdown, text, CSV and HTML files only: it refuses other types and
   skips them in a folder, so name any such files. Do not run the CLI or its install for them.
 - **Email-in** is the other route: `get_config(full=["email_in"])` gives the firm's address, and
@@ -86,7 +88,9 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
    answer, call `request_upload` with only that file's `source_id` and the `doc_type` they gave;
    nothing is uploaded or created.
 4. A card upload has the audience the user chose. A CLI upload is private to the user unless they
-   ran it with `--scope firm`. Tell them who sees each file, and that `share` shows one to others.
+   ran it with `--scope firm`, and a new version keeps its earlier version's audience; the `scope`
+   in its receipt, or the source page, is what applies. Report who sees each file from that, not
+   from what was asked, and that `share` shows one to others.
 
 ## The firm's Word reference document
 
