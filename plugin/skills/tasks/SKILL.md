@@ -183,7 +183,7 @@ For "collate everything everyone knows about Acme AI before Thursday's IC":
 ## Work on a collation
 
 When the task loaded with `lists` has a `collation`, someone is gathering what the firm knows.
-The tool's text lists the steps; in short:
+The tool's text lists the steps; follow these where they differ:
 
 1. Tell the user who is collating, about what, and by when, and that nothing they have is shared
    until they approve it.
@@ -193,15 +193,16 @@ The tool's text lists the steps; in short:
    meeting notes (Granola, Fireflies and others) and documents in their drive; `search` also
    returns the user's own private notes. Read; don't file yet.
 4. Draft **one note**: what the user knows that the firm does not, each claim citing where it came
-   from (a source id, or the email or meeting by date and subject). Pick a short list of documents
-   worth adding, skipping any `search` finds by title already. Nothing found is a fine answer.
+   from (a source id, or the email or meeting by date and subject). Name in it any documents worth
+   adding, skipping any `search` finds by title already. Nothing found is a fine answer.
 5. File the draft with `capture` (`kind: "note"`, `task: "T-41"`, no `scope`); it is a private
-   draft. This assistant cannot attach document files to the task here: say so, and name the
-   documents worth adding in the note instead. If you capture an email or meeting so
+   draft. This assistant cannot attach document files to the task here, even where the task's
+   own steps say `request_upload`: do not call it; say so, and name the documents in the note
+   instead. If you capture an email or meeting so
    the note can cite it, it stays private too: don't offer it for sharing unless the user asks.
-6. Review as below: show the note word for word and each document's title, and say who will see
-   them once approved (`collation.shared_with`, usually the firm). The user may edit the note
-   first (capture the edited text again and offer that one), untick documents, send it to the
+6. Review as below: show the note word for word, and say who will see what you filed once
+   approved (`collation.shared_with`, usually the firm). The user may edit the note
+   first (capture the edited text again and offer that one), untick an item you filed, send it to the
    person who asked alone (`audience: "people"`), or say there is nothing to add. Share only on
    their yes, only the ids they approved.
 7. "Nothing to add" is an answer too: show the user the outcome the person who asked will read, and
