@@ -125,9 +125,10 @@ Unclear access/ownership is a skipped item in the manifest. Private captures omi
   does not import a meeting or establish attendees.
 - Files have `ahoy_created_at` (uploaded time), name/type/size metadata, but the available tools
   expose no verified original-file download. Report documents as unsupported for this trial;
-  never upload metadata as though it were the file. A separately authorized original-file
-  transfer would use `request_upload` with `system: "ahoy"`, `external_id: "file:<entity_id>"`
-  and an exact source timestamp as `occurred_at` when available. It is not proven by this trial.
+  never upload metadata as though it were the file. Even when the user supplies an original, this
+  assistant cannot transfer it here with its Ahoy record and date: say so, and list the files with
+  their metadata for the user. Offer an ordinary upload without that context (the `drop` skill)
+  only if the user agrees to lose it.
 
 ## Verify the trial
 

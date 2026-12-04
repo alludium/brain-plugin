@@ -5,7 +5,8 @@ description: Do not offer to file on your own. Upload files (pitch decks, data-r
 
 First check what must be preserved: if the user needs a file's original dates, its external-system
 provenance (a Gmail attachment, a Drive or SharePoint file), task outcomes or a revision link,
-follow that rule under "Which route" before calling anything, whatever the route.
+follow that rule under "Which route" before calling anything, whatever the route. Likewise, an
+engineering validation artifact follows its own rule there before any other route.
 
 Otherwise, for a user choosing a local file in chat, call `request_upload(interactive=true)`. If the
 user said what the file is, add only `title`, `doc_type` (e.g. `pitch_deck`), `entities` (the company
@@ -51,12 +52,15 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
 - **Engineering validation artifacts** (test logs, browser captures, reviewer receipts): use the
   card with `doc_type: "validation_report"`. This keeps a searchable original without automatic
   company facts or name links. Do not use it for company diligence, market research or IC
-  evidence. The browser link does not keep the type, so if the card cannot display, say so rather
-  than filing it as an ordinary document. If the server refuses the type, report the gap.
+  evidence. Only the card keeps that type: if the card cannot take the file (over 25 MiB or a type
+  it does not accept) or cannot display, say so and stop. Do not offer the browser link, the CLI or
+  email-in for it, since each would file it as an ordinary document. If the server refuses the
+  type, report the gap.
 - **A folder, a data room or many files, or a file over 25 MiB:** offer the Brain CLI
   (`brain upload`), which the user installs and runs themselves in their own terminal; the
   plugin's README gives the pinned version and its checksum, and Alludium help has the install
-  and sign-in steps. Its uploads are private by default. It accepts PDF, Word (.docx), PowerPoint
+  and sign-in steps. Not for validation artifacts (above). Its uploads are private to the user
+  unless they pass `--scope firm`. It accepts PDF, Word (.docx), PowerPoint
   (.pptx), Excel (.xlsx), Markdown, text, CSV and HTML files only: it refuses other types and
   skips them in a folder, so name any such files. Do not run the CLI or its install for them.
 - **Email-in** is the other route: `get_config(full=["email_in"])` gives the firm's address, and
@@ -79,10 +83,8 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
 3. If the brain is not sure what a file is, ask the user, using the types it suggests. When they
    answer, call `request_upload` with only that file's `source_id` and the `doc_type` they gave;
    nothing is uploaded or created.
-4. A card upload has the audience the user chose. An upload with no audience (the CLI's default)
-   stays private to the user until the brain has read what it is, and fund documents (LPA, side
-   letter, subscription booklet, administrator's statement) stay private; tell them, and that
-   `share` shows one to others.
+4. A card upload has the audience the user chose. A CLI upload is private to the user unless they
+   ran it with `--scope firm`. Tell them who sees each file, and that `share` shows one to others.
 
 ## The firm's Word reference document
 
