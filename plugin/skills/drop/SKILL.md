@@ -71,8 +71,8 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
   anything sent there is shared with the whole firm, so it is not a way to file something
   privately. If it gives no address, say the firm has none set up yet.
 - **Original dates, external-system provenance (a Gmail attachment, a Drive or SharePoint file),
-  task outcomes or revisions:** say that this assistant cannot preserve that context here. Offer
-  a card upload without it only if the user agrees to lose it, keeping `doc_type:
+  task outcomes or revisions:** say that this assistant cannot preserve that context here. Upload
+  through the card without it only if the user agrees to lose it, keeping `doc_type:
   "validation_report"` for a validation artifact; otherwise leave it for now. Do not silently discard that context to make an upload succeed.
 
 ## After the upload
