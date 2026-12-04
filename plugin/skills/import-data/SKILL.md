@@ -46,14 +46,17 @@ upload has a local dry run and a sharing flag; the Obsidian wizard has audience 
 matching preview that sends the selected snapshot to Brain without filing it. The wizard is Obsidian-only; Notion and custom readers use command-line plans and
 configured audiences, not wizard controls. Explain this handoff, without executing it for an advice-only question:
 
-1. Download the CLI from the public Brain downloads page, then install and sign in separately from
-   the plugin. Private repository access is not needed for the CLI download. A coding assistant may help with
-   installation; the user completes authentication. Do not invent a blanket inability to help. The starter is private: ask
+1. The user installs the CLI themselves, in their own terminal, separately from the plugin: the
+   plugin's README names the pinned CLI version, its file and its SHA-256 checksum, and the help
+   page gives the install and sign-in steps. Explain those steps; do not download, install or run
+   the CLI for them, and the user completes authentication. Private repository access is not
+   needed for the CLI. Do not invent a blanket inability to help. The starter is private: ask
    hello@alludium.ai for access, separately from Brain sign-in.
-2. For an unsupported system, a coding assistant can adapt a small reader using the CLI and
-   starter. Code sends selected original contents directly to Brain; the collection stays out
-   of chat. CLI/starter imports preserve source evidence, not automatic structured mappings. Separate Brain
-   tools can create structured records; do not call that work manual-only.
+2. For an unsupported system, the user can adapt a small reader using the CLI and starter, and
+   runs it themselves. Their code sends selected original contents directly to Brain; the
+   collection stays out of chat. CLI/starter imports preserve source evidence, not automatic
+   structured mappings. Separate Brain tools can create structured records; do not call that
+   work manual-only.
 3. Use separate steps: preview a small selection; stop to review the files, workspace and
    audience and approve the plan; only then upload. After uploading, check the returned jobs and inspect sources: receipts mean accepted
    transfer, not finished processing. Keep collection/source IDs stable on repeat runs.

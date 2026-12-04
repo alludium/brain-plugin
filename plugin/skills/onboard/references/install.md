@@ -52,12 +52,13 @@ playbooks; the connector lists its reference names. Connection readiness is avai
 `get_config(onboarding=true)` reports the live state and permissions. Do not file, import or share during a connection check.
 
 Other services such as calendar, mail and meeting tools need their own connections. The Brain CLI
-for bulk/scripted imports also has separate installation and sign-in: https://app.alludium.ai/help/feed/cli.md.
-Use `brain --server https://app.alludium.ai/mcp login` and pass that same `--server https://app.alludium.ai/mcp` on subsequent
-CLI commands, including imports. Never silently substitute the default hosted server for this environment.
+for bulk imports has its own installation and sign-in, which the user does themselves in their own
+terminal: https://app.alludium.ai/help/feed/cli.md. Do not install or run it for them. Tell them to sign in with
+`brain --server https://app.alludium.ai/mcp login` and to pass that same `--server https://app.alludium.ai/mcp` on their later CLI
+commands, including imports. Never silently substitute the default hosted server for this environment.
 
 ## Optional plugin
 
-For native skill discovery, the package remains available at https://github.com/alludium/brain-plugin and
-https://github.com/alludium/brain-plugin/raw/refs/heads/main/downloads/brain.zip. Marketplace source: alludium/brain-plugin. Plugins are optional distribution;
+For native skill discovery, the package remains available at https://github.com/alludium/brain-plugin.
+Marketplace source: alludium/brain-plugin. Plugins are optional distribution;
 public approval is distinct from custom installation. A working plugin connection should be reused.

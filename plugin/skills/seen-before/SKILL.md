@@ -18,8 +18,8 @@ Look the whole list up in Alludium Brain with one batch `search`, then give each
 
 - File only when the user asks. Don't offer to file pasted notes, documents, emails or companies on your own; answer what they asked.
 - **Read the list, not more.** Take only the company name and website (domain) from each row,
-  and a one-line description or sector column if the list has one. For a file, print just those
-  columns with a short script rather than opening the whole file.
+  and a one-line description or sector column if the list has one. For a file, read only those
+  columns; do not write or run code to do it.
 - **A lookalike is not a match.** `Acme Analytics` is not `Acme AI Ltd`. A website that
   differs from the entity's domains means a different company.
 - **Cite every reason** with its source ID. Do not guess a reason the brain does not hold.

@@ -52,11 +52,23 @@ The connector address stays the same. Sign in when asked, keeping one connection
   and can read the core skills as reference.
 - What you ask Alludium to capture is sent to Alludium and stored for your firm, visible
   only to the audience you choose: only you, named colleagues, a group, or the whole firm.
-- The `drop` skill uploads files you choose to your firm's Alludium, using a small
-  standard-library Python script in the plugin.
+- The `drop` skill uploads files you choose through Alludium's Add Source card, which sends them
+  straight from your computer to your firm's Alludium. The plugin contains no scripts and never
+  downloads or runs code.
 - The import and meeting skills read from other connectors you have already added to Claude,
   such as your CRM, calendar or meeting notes, only when you ask them to.
 - Nothing is sent anywhere else.
+
+## Command-line tool (optional)
+
+Folder and bulk imports use the separate Brain CLI, which you install and run yourself; the
+plugin does not install or run it. This release pins CLI 0.31.201:
+
+- File: `alludium_brain_cli-0.31.201-py3-none-any.whl`, from https://github.com/alludium/brain-plugin/tree/main/downloads
+- SHA-256: `089091da681f49dd5c241d241fce8ef808f4fd09045867812c07617152f787b5`
+
+Check the file before installing (`shasum -a 256 alludium_brain_cli-0.31.201-py3-none-any.whl`), then run
+`uv tool install ./alludium_brain_cli-0.31.201-py3-none-any.whl` and `brain login`. Help: https://app.alludium.ai/help/feed/cli.md
 
 ## Privacy
 
