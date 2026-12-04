@@ -216,9 +216,9 @@ their list:
 2. Read what it is about (`entity_brief` for each entity in `about`) and the `context` sources,
    then do the work with the user, using their own connectors (email, calendar, notes, drive) as
    the task needs.
-3. To keep a note for the task (call notes, a write-up), file it with `capture` and `task: "T-42"`;
-   to add documents, `request_upload` with `task: "T-42"` (as the `drop` skill does). Leave
-   `scope` out: they are stored private to the user and linked to the task as drafts. The person
+3. To keep a note for the task (call notes, a write-up), file it with `capture` and `task: "T-42"`.
+   This assistant cannot attach a document file to a task here: say so and leave it for now. Leave
+   `scope` out: notes are stored private to the user and linked to the task as drafts. The person
    who asked sees only that a draft is ready, never what is in it.
 4. When the work is done, draft the outcome in a few sentences: what was done and what was found,
    with any figures cited to their sources.

@@ -41,12 +41,12 @@ writing a section whose fields you don't know.
   and print from the browser to PDF: `accent` and `ink` (`#rrggbb`, dark enough to read on white
   paper; the server refuses light ones), `heading_font` and `body_font` (family names, never
   loaded: a reader without the font sees a standard one), `logo` (a small PNG, JPEG or SVG as a
-  `data:` URI under 64 KB; build it with code from a file the user gives, never retype it),
+  `data:` URI under 64 KB; the user pastes the `data:` URI: never build it with code or retype it),
   `header` and `footer` (printed on every page, e.g. "Confidential"), `paper` (`a4` or
   `letter`). Ask for the firm's colours, fonts and logo when the user wants their memos to look
   like theirs; structure stays in the templates. For Word, the firm's own `reference.docx` (a
-  Word file with their styles, header, footer and logo) dresses every export: upload it with
-  the `drop` skill's reference document steps (`request_upload(asset="reference_docx")`).
+  Word file with their styles, header, footer and logo) dresses every export, but this assistant
+  cannot set it here: say so and leave it for now.
   A filed draft downloads as Word from its page in the web app: give the source-page link
   returned when it was filed and point to **Download Word**.
 - Read what is there first (`get_config`) and change only what the user asks; never drop a
@@ -151,8 +151,8 @@ describes how they do something:
 
 ## Import a skill the firm already has
 
-The user pastes a SKILL.md or attaches a skill folder or zip. Read it (unzip with code execution
-if needed; read only SKILL.md and text files under `references/`). Check it against the contract:
+The user pastes a SKILL.md or attaches a skill folder. For a zip, ask the user to unzip it and paste
+the SKILL.md; never run code to open it. Read only SKILL.md and text files under `references/`. Check it against the contract:
 tools by their real names and parameters, entity IDs rather than names, no silent filing, no
 scripts. List what you would change and why, apply what the user agrees to, then save it as a
 private draft as above, with `derived_from` when it is a copy of an Alludium Brain skill (for example
