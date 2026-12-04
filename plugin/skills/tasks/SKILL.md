@@ -195,8 +195,9 @@ The tool's text lists the steps; in short:
 4. Draft **one note**: what the user knows that the firm does not, each claim citing where it came
    from (a source id, or the email or meeting by date and subject). Pick a short list of documents
    worth adding, skipping any `search` finds by title already. Nothing found is a fine answer.
-5. File the draft with `capture` (`kind: "note"`, `task: "T-41"`, no `scope`) and documents with
-   `request_upload` (`task: "T-41"`). They are private drafts. If you capture an email or meeting so
+5. File the draft with `capture` (`kind: "note"`, `task: "T-41"`, no `scope`); it is a private
+   draft. This assistant cannot attach document files to the task here: say so, and name the
+   documents worth adding in the note instead. If you capture an email or meeting so
    the note can cite it, it stays private too: don't offer it for sharing unless the user asks.
 6. Review as below: show the note word for word and each document's title, and say who will see
    them once approved (`collation.shared_with`, usually the firm). The user may edit the note
