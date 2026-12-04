@@ -25,7 +25,8 @@ discard it.
 Call `get_current_user` once in setup; its tenant `subdomain` gives the base
 `https://<subdomain>.affinity.co`. Pages are `/companies/<id>` (in Affinity's API
 documentation), `/persons/<id>` and `/opportunities/<id>` (the same pattern, not yet confirmed:
-open one from the brain after the first live import and correct this file if it is wrong).
+open one from the brain after the first live import, and tell the user if it is wrong so they can
+report it to Alludium).
 Notes and meetings have no page of their own; use the page of the company or opportunity they
 were fetched for.
 

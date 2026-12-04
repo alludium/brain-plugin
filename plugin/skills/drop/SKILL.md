@@ -6,7 +6,9 @@ description: Do not offer to file on your own. Upload files (pitch decks, data-r
 First check what must be preserved: if the user needs a file's original dates, its external-system
 provenance (a Gmail attachment, a Drive or SharePoint file), task outcomes or a revision link,
 follow that rule under "Which route" before calling anything, whatever the route. Likewise, an
-engineering validation artifact follows its own rule there before any other route.
+engineering validation artifact follows its own rule there before any other route, and a `.docx`
+the user gives to style the firm's Word exports follows "The firm's Word reference document"
+below: do not open the card for it.
 
 Otherwise, for a user choosing a local file in chat, call `request_upload(interactive=true)`. If the
 user said what the file is, add only `title`, `doc_type` (e.g. `pitch_deck`), `entities` (the company
@@ -68,8 +70,8 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
   privately. If it gives no address, say the firm has none set up yet.
 - **Original dates, external-system provenance (a Gmail attachment, a Drive or SharePoint file),
   task outcomes or revisions:** say that this assistant cannot preserve that context here. Offer
-  an ordinary card upload without it only if the user agrees to lose it; otherwise leave it for
-  now. Do not silently discard that context to make an upload succeed.
+  a card upload without it only if the user agrees to lose it, keeping `doc_type:
+  "validation_report"` for a validation artifact; otherwise leave it for now. Do not silently discard that context to make an upload succeed.
 
 ## After the upload
 
