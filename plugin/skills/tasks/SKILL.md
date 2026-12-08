@@ -35,12 +35,13 @@ action, never generic Done. Ask for the user's decision before writing:
   pass its edited section and that `config_version` in the same accept call. A replacement
   migration must be decided alone, without an edited section. The viewer also offers Review the
   change in Needs review.
-- **Skill version:** read `skills(skill="skill-name@3")` using `skill_review.skill`, then
-  keep the returned `skill.version` as `reviewed_version`. Use
+- **Skill version:** this skill does not read a colleague's skill text into the chat. Take the
+  skill and its number from `skill_review.skill` (`skill-name@3`) as `reviewed_version`, and
+  point the user to Settings → Skills in the viewer, which shows the change side by side, or, in
+  Claude, the Alludium Brain firm skills add-on (`alludium-brain-firm-skills`). On their decision, use
   `configure(skills=[{op: "approve", name: "skill-name", version: reviewed_version}])` or
   `configure(skills=[{op: "reject", name: "skill-name", version: reviewed_version, note: "The user's reason"}])`.
-  Both decisions must carry the loaded version; its author cannot approve it. Settings → Skills
-  offers the same decision.
+  Both decisions must carry that version; its author cannot approve it.
 - **Watch return:** read its signal (Explore changes nothing), then act only on the user's choice
   among the task's `review.responses`. Resume origination:
   `configure(watch_handoff={action: "confirm", task: "T-42"})` returns only its original parked

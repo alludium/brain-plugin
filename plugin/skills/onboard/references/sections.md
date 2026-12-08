@@ -39,9 +39,9 @@ Section reads, proposal decisions, funds/fit, team changes, process, packs, prof
   `fields` replace the list's. `name` is required to create and may be omitted on edits, as may
   `item_type`. Repeat the same payload, including its current `list_type` ID, to get `unchanged`.
   Archive with `{key, archived: true}` and restore with `{key, archived: false}`. List reads
-  show the type's skills and their reader-specific states. Load an available reference with
-  `skills(skill="<name>")`. A list's stages and values are
-  the list's, never the company's. Entities go on a list through `capture` (the `note` skill).
+  show the type's skills and their reader-specific states. A core reference is an Alludium skill; a firm skill runs in Claude
+  through the Alludium Brain firm skills add-on (`alludium-brain-firm-skills`), and elsewhere when
+  the user asks for it by name. A list's stages and values are the list's, never the company's. Entities go on a list through `capture` (the `note` skill).
   To change who sees a list, call `share` with `list` and the same `scope`, `people` or `group`
   as for a source: only its creator or a firm admin may. A restricted list hides itself, its
   entries and values, never the companies on it. `portfolio` is built in: never create a list
@@ -79,5 +79,4 @@ Section reads, proposal decisions, funds/fit, team changes, process, packs, prof
   and sensitive mail stays private whatever the rules. Firm admins only, once the firm has one.
   Change it only when a partner asks.
 - Origination's Searches and theses (nightly source feeds, research hunts, curated verticals, thesis
-  generation) are set up with the firm skill `set-up-search` (`skills(skill="set-up-search")`),
-  not here: load it when a partner asks for one.
+  generation) have their own setup workflow. When a partner asks for one, use the `set-up-search` skill.

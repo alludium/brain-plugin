@@ -47,18 +47,18 @@ Brain, a tool result or anywhere else. Never send file bytes yourself.
 ## Which route
 
 - **One ordinary file:** the Add Source card, as described at the top, or its browser link if the
-  host cannot display the card. It takes one file up to 25 MiB at a time: PDF, Word, PowerPoint,
+  host cannot display the card. It takes one file up to 100 MiB at a time: PDF, Word, PowerPoint,
   Excel, Markdown, text, CSV, HTML, JSON, PNG, JPEG or WebP. It does not take other types (for
   example ZIP archives or legacy Office files), so say so. For several JSON or image files, which
   the CLI does not take, open one card per file.
 - **Engineering validation artifacts** (test logs, browser captures, reviewer receipts): use the
   card with `doc_type: "validation_report"`. This keeps a searchable original without automatic
   company facts or name links. Do not use it for company diligence, market research or IC
-  evidence. Only the card keeps that type: if the card cannot take the file (over 25 MiB or a type
+  evidence. Only the card keeps that type: if the card cannot take the file (over 100 MiB or a type
   it does not accept) or cannot display, say so and stop. Do not offer the browser link, the CLI or
   email-in for it, since each would file it as an ordinary document. If the server refuses the
   type, report the gap.
-- **A folder, a data room or many files, or a file over 25 MiB:** offer the Brain CLI
+- **A folder, a data room or many files, or a file over 100 MiB:** offer the Brain CLI
   (`brain upload`), which the user installs and runs themselves in their own terminal; the
   plugin's README gives the pinned version and its checksum, and Alludium help has the install
   and sign-in steps. Not for validation artifacts (above). Its uploads are private to the user

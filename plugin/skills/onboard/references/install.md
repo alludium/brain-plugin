@@ -1,8 +1,8 @@
 # Connect Alludium Brain
 
 The default setup is the remote MCP connection at https://app.alludium.ai/mcp with OAuth. The plugin bundles core
-operating skills and their reference files. MCP-only clients can read the same core reference and
-the firm's playbooks from Brain without a separate skills installation. Reuse an existing working
+operating skills and their reference files. MCP-only clients can read the same core reference from Brain without a separate skills
+installation. In Claude, the firm's own skills run through the Alludium Brain firm skills add-on (`alludium-brain-firm-skills`). Reuse an existing working
 connection to this address, including a plugin connection; do not add duplicates or silently
 change environments.
 
@@ -47,7 +47,7 @@ DM/test server restricted to the user; channel readers can still see replies.
 Let the user sign in; never claim success from a download or a sign-in page alone. Start a fresh
 session if tools are missing. Read `get_config(account={})` and verify person, workspace and the
 intended endpoint. Keep the returned workspace_context on subsequent calls. `skills()` lists firm
-playbooks; the connector lists its reference names. Connection readiness is available with
+skills by name; the connector lists its reference names. Connection readiness is available with
 `get_config(full=["connections"])`; use the onboard skill for onboarding.
 `get_config(onboarding=true)` reports the live state and permissions. Do not file, import or share during a connection check.
 

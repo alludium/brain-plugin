@@ -16,9 +16,19 @@ Inside the product and its help pages it is called Alludium Brain.
 
 The plugin bundles these core skills: `brief`, `capture-meeting`, `drop`, `get-help`,
 `import-data`, `import-from-crm`, `invite-colleague`, `log-decision`, `note`, `onboard`,
-`playbook`, `prepare-meeting`, `profile`, `seen-before`, `tasks` and `whats-new`.
-Meeting prep adapts to your role. VC firms also have `ic-prep` and a specialised
-`prepare-meeting` as firm playbooks you can ask for by name.
+`playbook`, `prepare-meeting`, `profile`, `seen-before`, `tasks` and `whats-new`, and Alludium's
+standard routines: `file-my-day`, `find-leads`, `reach-out`, `set-up-search`,
+`daily-task-review`, `stage-review` and `triage-inbound`. Meeting prep adapts to your role.
+
+## Your firm's own skills
+
+Skills your firm writes for itself in Alludium Brain (VC firms start with `ic-prep`, `lp-update`
+and others) run in Alludium Brain's web chat. This plugin lists them, helps you write and propose
+one, and records approvals, but never loads or runs one. To run or review them in Claude Code,
+also install the add-on from the same marketplace:
+`/plugin install alludium-brain-firm-skills@alludium-brain`. In Codex, ChatGPT or another
+assistant using the downloadable `brain.zip`, there is no add-on: ask for a firm skill by name and
+the Alludium Brain connector reads it.
 
 Every answer cites its sources, so you can open the note, email or document a fact came from.
 
@@ -62,13 +72,13 @@ The connector address stays the same. Sign in when asked, keeping one connection
 ## Command-line tool (optional)
 
 Folder and bulk imports use the separate Brain CLI, which you install and run yourself; the
-plugin does not install or run it. This release pins CLI 0.31.201:
+plugin does not install or run it. This release pins CLI 0.32.234:
 
-- File: `alludium_brain_cli-0.31.201-py3-none-any.whl`, from https://github.com/alludium/brain-plugin/tree/main/downloads
-- SHA-256: `089091da681f49dd5c241d241fce8ef808f4fd09045867812c07617152f787b5`
+- File: `alludium_brain_cli-0.32.234-py3-none-any.whl`, from https://github.com/alludium/brain-plugin/tree/main/downloads
+- SHA-256: `91dcb74c5facc65021538ee2e9a55d85803f10d597dfa348c2c040c0a5f11c3e`
 
-Check the file before installing (`shasum -a 256 alludium_brain_cli-0.31.201-py3-none-any.whl`), then run
-`uv tool install ./alludium_brain_cli-0.31.201-py3-none-any.whl` and `brain login`. Help: https://app.alludium.ai/help/feed/cli.md
+Check the file before installing (`shasum -a 256 alludium_brain_cli-0.32.234-py3-none-any.whl`), then run
+`uv tool install ./alludium_brain_cli-0.32.234-py3-none-any.whl` and `brain login`. Help: https://app.alludium.ai/help/feed/cli.md
 
 ## Privacy
 

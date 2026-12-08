@@ -1,9 +1,9 @@
 {
-  "version": "0.31.201",
-  "source_commit": "be8bc61b08b7406cd7d56d9e9400bed46f4cad4a",
+  "version": "0.32.234",
+  "source_commit": "4b0e04ce110e3b33e951d0f2085404bc212acab5",
   "files": {
-    "alludium_brain_cli-0.31.201-py3-none-any.whl": "089091da681f49dd5c241d241fce8ef808f4fd09045867812c07617152f787b5",
-    "alludium_brain_cli-0.31.201.tar.gz": "0dda401ae0012553ae2e3dbb41e7ba4c96b83074991aa88bb29c958a430b920c",
-    "brain.zip": "e2e0eda5a925aa1dc9840a58d4506fbb1bb214540f1abd8cc2dbed462bec1002"
+    "alludium_brain_cli-0.32.234-py3-none-any.whl": "91dcb74c5facc65021538ee2e9a55d85803f10d597dfa348c2c040c0a5f11c3e",
+    "alludium_brain_cli-0.32.234.tar.gz": "b6261c69ec1545b99e4431eef9bfbcf90dfbf3fe113affb20e04e7aff47b6708",
+    "brain.zip": "635ca21b41346f72760eefb2f3fc6e49b9bcc2de36b83ed2e5cc60d60b8c4cd4"
   }
 }

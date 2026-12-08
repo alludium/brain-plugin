@@ -16,10 +16,9 @@ by when each happened (`at`). `entity_details` supplies organization status, fir
 by task. Admin-only `public_erasures` reports dates and counts of public-data erasures, with no
 person named. Shared task outcomes and documents are cited by their returned links.
 
-For the user's nightly filing request, the firm's `file-my-day` playbook describes the run in its
-**Run** section; it can be read with `skills(skill="file-my-day")`. The digest steps below cover
-what changed, rather than nightly filing. If the firm has no playbook by that name, say so in the
-run's summary and stop.
+For the user's nightly filing request, use the `file-my-day` skill: its
+**Run** section describes the run. The digest steps below cover what changed, rather than nightly
+filing.
 
 ## Rules
 
@@ -93,15 +92,14 @@ run's summary and stop.
      line each, resurfaced first: the company, the kind, the ask in the email's words, who it
      reached (`inbound.to`) and, for resurfaced, what was known before with its date and reason
      ("passed 15 Sep: consumer app"), cited. The email's own "added email" line is the same
-     source: fold it into this line. Triage is available on request through the firm's
-     `triage-inbound` playbook, readable with `skills(skill="triage-inbound")` when the user
-     asks for it. If the firm has none, `lists` with `list: "inbound"` gives each one's fit
-     and whether anyone has decided on it since.
+     source: fold it into this line. Triage is available on request through the
+     `triage-inbound` skill, when the user asks for it; `lists` with
+     `list: "inbound"` gives each one's fit and whether anyone has decided on it since.
    - **From your watch lists** next, when the result has `watch`: each move in `watch.inbox` (tier
      A or B, so in the Inbox) on one line with the person, the move, why they are watched
      (`group_label`) and the tier, cited; then `below_tier` as one count line ("6 people you
-     watch changed jobs"); then `unwatched_met` as one line offering to add them to a watch list
-     with `set-up-search`.
+     watch changed jobs"); then use the server's `unwatched_met` count line, including an offer
+     to add them to a watch list if the server gives one.
    - **Your Origination inbox** next, for a morning digest across the firm: call
      `lists(list="inbox", limit=10)` (To review). If it lists leads, give the top ones on one line
      each, as the result words them: the name, score and tier, why, and who found it; then the
@@ -129,8 +127,11 @@ run's summary and stop.
      result gives it: the report and its period, the due date and whether it is late, how many
      companies have reported, the sections asked of colleagues and how many are back, and last
      period's report as a link ("Q3 LP update due Sat 14 Nov: 2 of 12 companies have reported; 3
-     sections asked, 1 back; last quarter's"). The routine names its playbook (`get_config` lists
-     routines with their `skills`), readable with `skills(skill=…)` when the user asks for that report.
+     sections asked, 1 back; last quarter's"). The routine names its firm skill (`get_config` lists
+     routines with their `skills`). This skill does not run firm skills: when the user asks for
+     that report, name the skill and say where it runs: in Claude, through the Alludium Brain
+     firm skills add-on (`alludium-brain-firm-skills`); in Alludium Brain's web chat or another
+     assistant connected to Alludium Brain, by asking for the skill by name.
    - **Your follow-ups** last, from `follow_ups` in the result (the user's own, open): overdue
      ones first with how late they are, then those due soonest, at most eight lines, each with a
      link to its source (keep the `fu_…` ID for a task change; the user needs no ID). Say "(waiting on …)" for `waiting_on`. Leave the
@@ -162,9 +163,7 @@ For advice about ongoing ingestion, first read `search(source_id="help:feed/impo
 Prefer enabled direct Brain connections; the assistant task covers remaining sources and depends
 on this host's scheduling capabilities. Explain that distinction when the user asks about a schedule.
 
-When the user asks for the nightly task, the firm's `file-my-day` playbook is available with
-`skills(skill="file-my-day")`. Its **Set up** section describes connector checks, confirming
-who should see the user's email and meetings, and creating the daily scheduled task. The user's
-scheduled prompt names that playbook and its **Run** section in their voice. If the firm has no
-skill by that name, tell the user and ask which
-of the firm's skills listed in `skills`' description to use instead.
+When the user asks for the nightly task, use the `file-my-day` skill.
+Its **Set up** section describes connector checks, confirming who should see the user's email and
+meetings, and creating the daily scheduled task. The user's scheduled prompt names that skill and
+its **Run** section in their voice.

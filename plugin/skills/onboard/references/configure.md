@@ -17,7 +17,11 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
 
 - Firm admins can pause or resume an installed pack with `pack_state: {key: "vc", enabled: false}`.
   Read/describe `pack_state` first, then pass it alone with that `config_version`. The last enabled
-  pack needs Alludium support to pause. Resume with `enabled: true`; work and settings are kept.
+  code pack needs Alludium support to pause. Resume with `enabled: true`; work and settings are kept.
+
+  For a firm installed from catalogue files, read the alias from its `key` in the `pack_states`
+  returned by `get_config(full=["admission"])` and pass it as `pack_state.key`. Pausing stops that
+  instance's actions and keeps its history readable. A firm admin can pause every instance.
 
 - Only a firm admin can deliberately restore deleted pack report templates, criteria or classification
   vocabularies. Describe `restore_defaults`, read a fresh `get_config`, then pass `restore_defaults`
@@ -35,7 +39,12 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
   template: the type supplies them. The list's audience must fit inside the type's audience.
   An existing list cannot switch type. Changing one list's stages or fields forks its shared type;
   changing a type for all its lists uses `list_types` (alone, without `config_version`, one operation
-  per call). `get_config(list_types={})` reads the visible types. Use the key or ID for `type` in
+  per call). `get_config(list_types={})` reads the visible types. To create a pipeline type, send
+  `list_types: {create: {kind: "pipeline", name, scope, stages, fields}}` while a pack offering pipelines
+  is enabled. Supply at least one stage. Stage `kind` comes from enabled packs and is inferred if
+  omitted. Stages accept `checklist` and `documents`. Omit `meaning`, `requires` and `records`.
+  Link a list with `type: "pipeline"` and the new type's ID in `list_type`, then record stage moves with `update_list`.
+  A win needs a stage of the firm's win kind to move the entry. Use the key or ID for `type` in
   `duplicate` (`type`, `name`, `scope`), `preview` (`type` plus the whole new
   `stages`, `fields`, `name` or `description`) and `edit` (the same, with the preview's
   `expected_revision` = `revision`, `impact_token` and a `stage_map` for each occupied removed stage).
@@ -55,22 +64,36 @@ Permissions, limits, templates/routines, list catalogues and mail filing: `refer
   `stage_actions: {at_risk: [{key: "owner_follow_up", kind: "create_task", to: {field: "owner"},
   action: "Review account risk", due_in_days: 2}]}`. `owner` must be a `member` field.
   Other `to` forms are `"mover"`, `"admins"` and `{group: "Portfolio"}` (a managed group).
-  `skill` may name an available approved skill or `core:<name>`. `on_outcome` uses outcome keys
-  `advance`, `pass`, `lose`, `hold`, `win`.
+  Instead of `due_in_days`, `due: {field: "renewal_date", offset_days: -30}` makes the task due 30 days
+  before the entry's `renewal_date` (a `date` field; offsets -365 to 365). Only a date a member entered
+  counts: if it is missing or came from a source, the run skips `no_date`; fill it in, then retry. The due
+  date is fixed when the task is made, and the date field can't be removed while a binding uses it.
+  `skill` may name an available approved skill or `core:<name>`. In a pipeline, set a way-out key
+  in `stage_actions` (for example `stage_actions.passed`) to run when a decision takes the entry out.
+  Authoring `on_outcome` bindings is unsupported.
   Other kinds: `{key: "lookup", kind: "request_enrichment"}` (admin-only, one per stage;
   firm-visible companies/people only), or `{key: "segment", kind: "apply_tag", vocabulary: "sector",
   tag: "climate"}` using existing vocabulary/tag keys. Tags cite a note in the list's audience.
   Omitted maps and keys keep their bindings; each supplied key replaces its list, and `[]` clears it.
   Use the same preview and confirmation flow.
-  Bindings belong to general or pipeline types, including the default pipeline's type, never to
-  `lists.stages` or `process`. Actions-only edits leave list entries and history unchanged.
+  Configure bindings with `list_types`, including for the default pipeline's type. On the built-in
+  `pr` and `test_job` types, use `create_task` with `to: "mover"`. A firm-defined record type can
+  also assign a task to one person named in a member field and use `due` with a date field it defines.
+  For a records run skipped with `no_date`, fill in the date and move the record out of the stage and
+  back in. Other targets and kinds refuse `actions_unsupported`.
+  Decisions and Tasks types take none. Actions-only edits leave list entries and history unchanged.
   Stage actions default off; `not_enabled` means an operator must enable them for the workspace.
   Removing or clearing bindings remains allowed while off; adding or changing one requires the switch.
   Reads still show `actions.enabled` and stored bindings with `available`, `unavailable` or
-  `needs_rebind` state. General-list stage entries run actions asynchronously when enabled.
+  `needs_rebind` state. Stage actions run asynchronously when enabled.
   Existing entries are unaffected.
   Fundraise and leads support comes in a later slice. A group target must fit the type and every
   list using it; admins targets require firm scope. Never copy masked `"a group"` back as a name.
+- Set up recurring stage reviews with `kind: "review"` on a settable stage of a general entity
+  list type. Read `get_config(describe=["list_types"])` for the cadence, opening day, time zone and
+  optional date window. The owner must be a member field. Preview and confirm on the type and
+  check `list.actions.reviews` on the linked list. The `stage-review` skill uses the
+  declaration when the owner approves a host schedule.
 - General/set-stage and firm-created type stages accept optional `meaning`: `open`, `won`, `lost`,
   `declined` or `on_hold`, e.g. `{key: "closed", name: "Closed won", meaning: "won"}`. Never infer it
   from a name. It is informational and triggers nothing. Omit it on an edit to keep the value for that

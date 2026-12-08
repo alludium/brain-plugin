@@ -45,5 +45,7 @@ head the brief "Contains your private notes: do not forward" and mark those line
 The brief stays in this conversation; filing, sharing or asking a colleague requires the user's
 request and the corresponding skill's confirmation.
 
-The firm may also have its own `prepare-meeting` playbook. The user
-can ask for that playbook by name when they want the firm's procedure.
+The firm may also have its own `prepare-meeting` firm skill. When the user wants the firm's
+procedure, say where it runs: in Claude, through the Alludium Brain firm skills add-on
+(`alludium-brain-firm-skills`); in Alludium Brain's web chat or another assistant connected to
+Alludium Brain, by asking for the skill by name.

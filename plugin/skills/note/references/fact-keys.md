@@ -19,3 +19,7 @@ All built-in packs, grouped by pack and entity type, with synonyms in brackets. 
 - organization: contract_arr (contract value), seats (licences), renewal_date (renewal), contract_start (start date), aum, headcount (employees)
 
 - deal: amount (deal value), seats (licences), close_date (expected close), term_months (term), discount (price reduction)
+
+## Private credit (`private_credit`)
+
+- organization: ebitda, net_leverage

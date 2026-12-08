@@ -17,6 +17,15 @@ decision about anything, with its reasons, deciders, date and sources, and moves
 
 ## Rules
 
+- For an evaluation entry, use its exact ID and revision for a requested `move`, `set`,
+  `remove` or `restore`. Decisions and checklist ticks on evaluations are unavailable.
+- **Not a deal.** To take a partner or other non-deal off a pipeline, read its entry and revision with
+  `lists`, confirm removal, then use `update_list` with `ops: [{"do": "remove", "entry": "…",
+  "expected_revision": 1}]` and the exact pipeline key. This files no note. If the user also wants to
+  keep a reason, use `capture` with `lists: [{"list": "pipeline", "remove": true}]`, no stage or values,
+  after confirming the note and an audience covering the pipeline. Removal records no pass. Its organization
+  status and existing decisions stay unchanged. If a pass was recorded by mistake, ask Alludium
+  support to correct it; neither removal nor `supersedes` erases that pass or clears its status.
 - **Reasons in the deciders' words.** Pass the reasons as the user gave them. Do not rewrite,
   summarise, strengthen or add reasons. If the user gave none, ask for them: the reasons are
   the point of the decision.

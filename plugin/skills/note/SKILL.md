@@ -130,6 +130,9 @@ the current revision and a confirmed audience; earlier sources remain in history
    "external_id": "maya@acme.ai"}`). When the note corrects a figure, keep the user's words and
    make sure they say so ("correction: Q3 ARR was $6.1M"); add the figure as a `fact` with its
    `as_of`, so the brain shows the old value as corrected rather than as a conflict.
+   When two entities in one capture share a name (two companies called Flint), give each fact
+   its company's domain or ID as `entity_ref` (`from_ref`/`to_ref` on a relation). A bare shared
+   name is skipped with a warning: tell the user, and add it in a short new note with the ref.
    **Tags.** When the user classifies a company, deal, fund or thesis ("Acme is really a
    security company", "tag Kestrel as climate", "not fintech any more"), add `tags` on that
    entity from the firm's vocabularies, which `capture`'s description lists: `["sector:Security"]`
@@ -140,18 +143,26 @@ the current revision and a confirmed audience; earlier sources remain in history
    **Lists.** A list change with nothing to file (a move, a value, adding a company already in the
    brain) goes through `update_list` after reading the entry and its revision with `lists`; capture
    carries a list change only alongside a note worth keeping.
+   For an opted-in evaluation list, create with `create_evaluation`, the borrower's `entity_id`
+   and a fresh outer retry key. Use the selected entry ID and revision for `move`, `set`,
+   `remove` and `restore`. File supporting notes separately from evaluation entry changes.
    When the user puts something on a list, moves it or takes it off with a note ("add Acme to our
    climate sourcing list", "move Elmshore to committed on the Fund III raise, £5m", "take Kestrel
    off my watchlist"), add `lists` on that entity: `[{"list": "climate_sourcing"}]`, with
    `stage` and `values` (by the list's field keys) when the user gave them, or `"remove": true`.
    `capture`'s description lists the lists the user can add to; `get_config` gives them in full.
+   **A non-deal on a pipeline** is removed directly with `update_list` when there is nothing to file.
+   With a note worth keeping, use the same `remove: true`, no stage or values.
+   Confirm the reason and an audience covering the pipeline; a private note cannot remove from a
+   shared pipeline. This records no pass and preserves organization status and prior decisions.
+   Never use `disqualify`; ask Alludium support to correct a pass already recorded by mistake.
    The note's text is the reason, in the user's words. A list that is not the firm's (private,
    a group's or specific people's) needs a private note: use `scope: "private"`. Explain that
    the list change is visible to the list's audience, while the note stays private, before
    confirmation. A request to add to a list does not authorize wider disclosure of the note.
    A private capture cannot set or clear values on a firm, group or people list. File those
    values through a capture the list's audience can see, such as `scope: "firm"` for a firm list,
-   or a direct list edit. Keep membership, stage and removal on the private capture when needed.
+   or a direct list edit. On other list types, keep membership, stage and removal on the private capture when needed.
    Held email, meeting and thread captures are private during this check too. Obtain the user's
    audience choice before filing the values more widely. A stage's required fields still apply.
    If the requested note audience conflicts with this constraint, explain and ask rather than

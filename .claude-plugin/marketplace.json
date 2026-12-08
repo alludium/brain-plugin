@@ -9,6 +9,11 @@
       "name": "alludium-brain",
       "source": "./plugin",
       "description": "Skills for feeding and asking the firm's Alludium Brain, plus its remote MCP connector."
+    },
+    {
+      "name": "alludium-brain-firm-skills",
+      "source": "./plugin-firm",
+      "description": "Add-on: runs and reviews the skills your firm writes for itself in Alludium Brain. Install alongside alludium-brain."
     }
   ]
 }

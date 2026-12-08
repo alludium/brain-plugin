@@ -206,7 +206,9 @@ here. Affinity only for now.
       `id` Alludium Brain returns for the company. For a mapped stage, use `"stage": "<firm stage
       name>"` instead of `status`; the record's date (`occurred_at`, when the CRM gives the date
       it entered the stage, else leave it out) dates the move. A deal record is the same with `deal` as the
-      entity type and the companies it names linked by name or `id`.
+      entity type and the companies it names linked by name or `id`. When the deal and its company
+      share a name, give each fact its record's CRM ID as `entity_ref`, and each relation end
+      `from_ref`/`to_ref`.
    2. **Its notes**, newest first, pages of 5. One `capture` per note: `kind: "note"`,
       `scope: "firm"`, `occurred_at`: when the note was written, `external_id: "note:<id>"`,
       `url`: the record's page, and `text`:

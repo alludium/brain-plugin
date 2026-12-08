@@ -1,0 +1,21 @@
+{
+  "name": "alludium-brain-firm-skills",
+  "displayName": "Alludium firm skills",
+  "version": "0.32.234",
+  "description": "Runs and reviews the skills your firm writes for itself in Alludium Brain. Needs the Alludium Brain plugin, whose connector it uses.",
+  "author": {
+    "name": "Alludium"
+  },
+  "homepage": "https://alludium.ai",
+  "documentationUrl": "https://app.alludium.ai/help",
+  "supportUrl": "https://app.alludium.ai/help",
+  "repository": "https://github.com/alludium/brain-plugin",
+  "license": "Apache-2.0",
+  "privacyPolicyUrl": "https://www.alludium.ai/privacy",
+  "termsOfServiceUrl": "https://www.alludium.ai/terms",
+  "keywords": [
+    "venture capital",
+    "skills",
+    "playbooks"
+  ]
+}

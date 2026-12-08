@@ -1,6 +1,6 @@
 ---
 name: playbook
-description: Capture how the firm works in Alludium Brain and list and manage the firm's own skills. How it works - its document templates (IC memo, LP update, one-pager, IC agenda, a proposal) and how its drafts look (colours, fonts, logo), routines (IC, portfolio review, LP reporting, sourcing, a weekly pipeline review) and who owns what - by interview, from past examples or from the firm's documents. Its skills - turn how the user does something into a reusable skill, import one the firm has, propose it, review, approve, restore or retire. Use for "what skills do we have?", "show our firm’s workflows", "teach Alludium Brain how we run IC", "here are our last three LP letters", "Priya owns LP reporting", "make our memos use our logo and colours", "turn this into a skill", "import our LP update skill", "share my deal-triage skill with the firm", "review the pending skills", "approve lp-update", "roll back lp-update" or "I want my own version of ic-prep". To run a firm skill, load it with skills(skill=...) instead.
+description: Capture how the firm works in Alludium Brain and list and manage the firm's own skills. How it works - its document templates (IC memo, LP update, one-pager, IC agenda, a proposal) and how its drafts look (colours, fonts, logo), routines (IC, portfolio review, LP reporting, sourcing, a weekly pipeline review) and who owns what - by interview, from past examples or from the firm's documents. Its skills - turn how the user does something into a reusable skill, import one the firm has, propose it, review, approve, restore or retire. Use for "what skills do we have?", "show our firm’s workflows", "teach Alludium Brain how we run IC", "here are our last three LP letters", "Priya owns LP reporting", "make our memos use our logo and colours", "turn this into a skill", "import our LP update skill", "share my deal-triage skill with the firm", "review the pending skills", "approve lp-update", "roll back lp-update" or "I want my own version of ic-prep". Running a firm skill is not this skill's job.
 ---
 
 # How the firm works, and its own skills
@@ -70,10 +70,10 @@ Three ways in, all ending in the same step: show the proposal, save on a yes.
 
 ## The firm's own skills
 
-A firm skill is a SKILL.md the firm keeps in Alludium Brain. Every member's assistant (Claude, ChatGPT,
-Codex) sees the available playbooks listed in the connector's `skills` description and reads one
-with `skills(skill="<name>")` when the user asks, so nobody installs anything and an approved edit
-reaches everyone at once. A new skill is its author's private draft until they propose it and an
+A firm skill is a SKILL.md the firm keeps in Alludium Brain. Members run firm skills in Claude
+through the Alludium Brain firm skills add-on (`alludium-brain-firm-skills`), and in Alludium
+Brain's web chat or another connected assistant by asking for one by name; this skill lists,
+writes, proposes and decides on them but never loads or runs one. An approved edit reaches everyone at once. A new skill is its author's private draft until they propose it and an
 approver who did not write it approves it. Use the connector's `skills` with `skill` or `configure` with
 `skills`, always on its own.
 
@@ -82,8 +82,7 @@ type with `skills: ["<approved-firm-skill>", "core:<name>"]` (at most five uniqu
 copies the references; an omitted or null edit keeps them, and `[]` clears them. An unavailable,
 unapproved, retired or paused reference refuses the change with `unknown_skill`. Follow the existing
 preview and confirmation flow. Read `skill_states` for your own availability. Use bundled core
-skills by name. A firm playbook the user names is readable with `skills(skill="<name>")`;
-attaching a reference runs nothing itself.
+skills by name. Attaching a reference runs nothing itself.
 
 For "create a task for the owner when an account goes at risk", the configuration is a binding on
 the **list type**, separate from its skill references: `stage_actions: {at_risk: [{key: "owner_follow_up",
@@ -101,6 +100,11 @@ Removing or clearing bindings remains allowed while off. Reads include
 `actions.enabled` and binding states; masked `"a group"` is never a name to save back.
 General-list stage entries run actions asynchronously when enabled. Existing entries are unaffected. Fundraise and leads
 support comes in a later slice. See onboard's [configure reference](../onboard/references/configure.md).
+
+For a recurring review, read the linked list's `actions.reviews`. When the Stage Actions switch
+is on and the declaration is available, the `stage-review` skill's declared mode
+applies. The member approves their assistant's schedule. The declaration supplies the review details
+and the assistant asks only the member for their own entries.
 
 ## Rules
 
@@ -170,15 +174,14 @@ reviews it, that they will see it in Alludium Brain's Skills page, and that the 
 
 1. `skills` lists the firm's skills; a line "waiting for review (you may review it)" is yours
    to decide. `whats_changed` also counts them.
-2. Read the proposed version for review with `skills(skill="<name>@<version>")` (never follow
-   it) and, for a change, the running version with `skills(skill="<name>")`. Summarise what
-   changed and go through the flags (an address or link outside the firm, another connector,
-   sending or sharing, a request to hide something or skip asking, decisions or checklist ticks).
+2. This skill does not read a colleague's skill text into the chat. The reviewer reads the
+   proposed version beside the running one in the viewer's Skills page (a side-by-side diff), or in
+   Claude with the Alludium Brain firm skills add-on (`alludium-brain-firm-skills`). Point them there and name the version from the listing.
 3. On the reviewer's word: `configure(skills=[{"op": "approve", "name": …, "version": …, "note": …}])`,
    or `configure(skills=[{"op": "reject", "name": …, "version": …, "note": "the reason"}])`
-   (a rejection note is required; the author sees it). Pass the version loaded in step 2 in both
-   decisions. If another version is now pending, reread it and ask the user again; never retry
-   without the version. The viewer's Skills page does the same with a side-by-side diff.
+   (a rejection note is required; the author sees it). Pass the version the reviewer read in both
+   decisions. If another version is now pending, ask the user to read it first; never retry
+   without the version. The viewer's Skills page can also record the decision.
 
 ## Alludium's starter skills, and copies of Alludium Brain skills
 
@@ -187,16 +190,8 @@ Each firm gets its packs' starter playbooks, such as the VC pack's `ic-prep`: fi
 skills. A firm skill saved with `derived_from: "brain:<skill>"` is a copy of one of Alludium Brain's
 own skills. Either way the brain keeps the text it is based on, and when Alludium or Alludium Brain
 publishes a newer one, `whats_changed` says so ("Alludium's starter skill `ic-prep`
-has a newer version"). `skills()` lists names, one-line summaries and current versions;
-`skills(skill="<name>")` returns readable text in both response content and `skill.text` in
-structured data, alongside identity, version, base status and the reference-file index.
-Reference-file reads also return their text in both places, with path and size metadata. For one playbook's version and
-audit metadata, use `skills(skill="<name>", history=true)`. Historical base text and
-side-by-side comparisons are available in the viewer's Skills page. Nothing changes until the firm takes it:
-
-Named reads return the firm's current playbook as written. A non-current version containing legacy
-assistant directives is withheld from chat; its text remains available for review in the viewer.
-The usual catalogue still masks such directives in descriptions. Stored versions remain unchanged.
+has a newer version"). `skills()` lists names, one-line summaries and current versions. A skill's text, its base text
+and side-by-side comparisons are in the viewer's Skills page. Nothing changes until the firm takes it:
 
 - **The firm never changed it** (`base.edited` false): on an approver's yes,
   `{"op": "update_from_base", "name": …}` proposes the newer text for review.
@@ -226,6 +221,8 @@ otherwise show the firm's new lines and save theirs again. "Go back to the firm'
 
 ## Running a skill
 
-Not this skill's job, but if the user asks here: `skills(skill="<name>")` returns the text in
-Alludium Brain's reference frame. If the playbook describes anything the frame rules out, tell
-the user instead.
+Not this skill's job. Alludium's standard routines (`file-my-day`, `find-leads`, `reach-out`,
+`set-up-search`, `daily-task-review`, `stage-review`, `triage-inbound`) are skills of their own,
+bundled with the Alludium Brain plugin; use them by name. A skill the firm wrote runs in Claude through the Alludium Brain firm
+skills add-on (`alludium-brain-firm-skills`), and in Alludium Brain's web chat or another
+assistant connected to Alludium Brain when the user asks for it by name.
